@@ -1,0 +1,2 @@
+# Store text files with Linux (LF) line endings, since the servers we deploy to run Linux.
+* text=auto eol=lf
