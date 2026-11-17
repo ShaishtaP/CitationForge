@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 import pymupdf
 
-from .cleanup import Paragraph, in_margin, strip_headers_footers
+from .cleanup import Paragraph, in_margin, is_dot_leader, strip_headers_footers
 
 # Pages and paragraphs are separated by a blank line, so chunkers can treat both as paragraph breaks.
 PARAGRAPH_SEP = "\n\n"
@@ -31,6 +31,9 @@ class ParsedDocument:
 
 
 def _clean_block(text: str) -> str:
+    # Some PDFs (e.g. NASA's) break words with an invisible "soft hyphen" (\xad) at the end of a line.
+    # Join those halves first, or search sees "devel opment" instead of "development".
+    text = re.sub("\xad\\s*", "", text)
     # A PyMuPDF block is roughly one paragraph; its line breaks are just visual wrapping.
     return re.sub(r"\s+", " ", text).strip()
 
@@ -43,7 +46,7 @@ def _page_paragraphs(page: pymupdf.Page) -> list[Paragraph]:
     # Each block is (x0, y0, x1, y1, text, block_no, block_type); block_type 1 is an image.
     for x0, y0, x1, y1, text, _, block_type in blocks:
         text = _clean_block(text)
-        if block_type == 0 and text:
+        if block_type == 0 and text and not is_dot_leader(text):
             # Remember where it sits: headers/footers live in the top and bottom margins.
             paragraphs.append(Paragraph(text, in_margin(y0, y1, height)))
     return paragraphs

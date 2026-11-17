@@ -28,6 +28,16 @@ class Paragraph:
     in_margin: bool  # True if it sits in the top or bottom margin band of its page
 
 
+# Six or more dots in a row (spaces allowed), like "Preface . . . . . . viii". Only tables of
+# contents, lists of figures and indexes look like this, and they would only pollute search.
+_DOT_LEADER = re.compile(r"(?:\.\s?){6,}")
+
+
+def is_dot_leader(text: str) -> bool:
+    """Is this paragraph a table-of-contents style line that should be skipped?"""
+    return bool(_DOT_LEADER.search(text))
+
+
 def in_margin(y0: float, y1: float, page_height: float) -> bool:
     """Is a block (top y0, bottom y1, measured from the top of the page) inside a margin band?"""
     band = page_height * MARGIN_SHARE

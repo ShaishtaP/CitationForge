@@ -1,7 +1,14 @@
 import pymupdf
 
-from app.cleanup import Paragraph, edge_key, find_repeated_edges, in_margin, strip_headers_footers
-from app.parsing import parse_pdf
+from app.cleanup import (
+    Paragraph,
+    edge_key,
+    find_repeated_edges,
+    in_margin,
+    is_dot_leader,
+    strip_headers_footers,
+)
+from app.parsing import _clean_block, parse_pdf
 
 
 def top(text: str) -> Paragraph:
@@ -21,6 +28,22 @@ def _manual_page(n: int) -> list[Paragraph]:
 def test_edge_key_ignores_page_numbers():
     assert edge_key("Page 12") == edge_key("page 13") == "page #"
     assert edge_key("FM 21-76  3-4") == "fm #-#  #-#"
+
+
+def test_soft_hyphens_are_joined():
+    assert _clean_block("devel\xad\nopment of the man\xadagement plan") == "development of the management plan"
+
+
+def test_dot_leaders_are_detected():
+    assert is_dot_leader("Preface. . . . . . . . . . viii")
+    assert is_dot_leader("3.10 Funding ............ 42")
+    assert not is_dot_leader("Wait... then boil it. See section 6.8.")
+
+
+def test_table_of_contents_is_skipped(make_pdf):
+    doc = parse_pdf(make_pdf([["Contents", "Water . . . . . . . . . . 3"], ["Water must be boiled."]]))
+    assert "Water . ." not in doc.text
+    assert "Water must be boiled." in doc.text
 
 
 def test_in_margin_uses_top_and_bottom_bands():
