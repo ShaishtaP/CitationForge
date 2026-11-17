@@ -14,19 +14,13 @@ A scheduled task builds one day of this plan every evening at 9 PM, starting **T
 Things only you can do: creating accounts, passwords, API keys, downloads. The daily build adds to this list; you tick items off.
 
 - [ ] Day 1: create MongoDB Atlas, Render and Vercel accounts and deploy by following [DEPLOY.md](DEPLOY.md). Paste the Atlas connection string into `server/.env` and `retrieval/.env`.
-- [ ] Day 2: download 3–4 public-domain manuals (under ~20 MB each) into `retrieval/data/manuals/` (create the folder). Suggestions, all US government and free to reuse:
-  1. **Army survival manual (ATP 3-50.21, the successor to FM 21-76):** go to https://armypubs.army.mil, search "ATP 3-50.21", open the PDF and save it.
-  2. **FEMA "Are You Ready? An In-depth Guide to Citizen Preparedness":** go to https://www.ready.gov, search "Are You Ready guide", download the PDF.
-  3. **OSHA Small Business Handbook (OSHA 2209):** go to https://www.osha.gov/publications, search "Small Business Handbook", download the PDF.
-  4. **FAA Weight and Balance Handbook (FAA-H-8083-1):** go to https://www.faa.gov/regulations_policies/handbooks_manuals/aviation, open it, download the PDF.
-
-  Then, from `retrieval/`, run `.venv\Scripts\python cli.py data\manuals\<file>.pdf --show 5` on each. Check the "Stripped" list only contains headers/footers/page numbers and the chunks read cleanly. Tell the daily build (or note in DEVLOG) if something looks wrong. The PDFs stay on your computer: `data/manuals/` is git-ignored.
+- [x] Day 2: download public-domain manuals into `retrieval/data/manuals/`. Done 17 Nov: NASA Systems Engineering Handbook and NIST Cybersecurity Framework 2.0 (sources in [retrieval/data/SOURCES.md](../retrieval/data/SOURCES.md)).
 - [ ] Day 2 (optional now, needed for parity with deployment): install Python 3.12 from https://www.python.org/downloads/ (tick "Add python.exe to PATH"). Everything works on your current Python 3.15, so this is not blocking; the next build will switch `retrieval\.venv` to 3.12 once `py -0` lists it.
 
 ## Week 1: Live site, documents, search
 
 - [~] **Day 1 (Tue 17 Nov):** *(you)* Create MongoDB Atlas, Render and Vercel accounts and follow [DEPLOY.md](DEPLOY.md). The deploy code is already done. *Done when:* the live link shows two green pills.
-- [~] **Day 2 (Wed 18 Nov):** Install Python 3.12, pick 3–4 public-domain manuals, run `cli.py` on them, strip repeated page headers/footers. *Done when:* chunks look clean on real manuals.
+- [x] **Day 2 (Wed 18 Nov):** Install Python 3.12, pick 3–4 public-domain manuals, run `cli.py` on them, strip repeated page headers/footers. *Done when:* chunks look clean on real manuals.
 - [ ] **Day 3 (Thu 19 Nov):** Express Document model and upload route that forwards PDFs to Python `/ingest`. *Done when:* uploading through Express saves chunks to Atlas.
 - [ ] **Day 4 (Fri 20 Nov):** React upload page and documents list. *Done when:* you can upload a PDF in the browser.
 - [ ] **Day 5 (Sat 21 Nov):** Python: embed every chunk with a free local model and store vectors in MongoDB. *Done when:* chunks in the database have vectors.

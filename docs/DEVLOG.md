@@ -41,3 +41,23 @@ I checked it on a generated 6-page PDF: both the header and the `n-1` page numbe
 - Download 3–4 public-domain manuals into `retrieval/data/manuals/` and run `cli.py` on them (steps in the ROADMAP "Waiting on you" list). Day 2 is marked `[~]` until the chunks look clean on real manuals.
 - Optional: install Python 3.12. `py -0` only lists 3.15 on this machine. Everything installs and passes on 3.15, so nothing is blocked; deployment will use 3.12 in Docker.
 - Day 1 (accounts and deploy) is still open.
+
+## Day 2 follow-up: checked on real manuals (2026-11-17, evening)
+
+Done in a live session with you, after the 9 PM build.
+
+**Manuals downloaded** (sources in `retrieval/data/SOURCES.md`):
+- NASA Systems Engineering Handbook: 297 pages, 652 chunks
+- NIST Cybersecurity Framework 2.0: 32 pages, 52 chunks
+
+**What the real manuals showed, and the fixes**
+
+1. *Broken words.* The NASA PDF splits words at line ends with an invisible "soft hyphen" (`\xad`), so chunks read "devel opment" and "man agement". Search would never match "development". Fix: `_clean_block()` in `parsing.py` now joins those halves.
+2. *Table-of-contents noise.* 16 NASA chunks were lines like "Preface. . . . . . viii". They carry no answers but look like they match many questions. Fix: `is_dot_leader()` in `cleanup.py` skips any paragraph with 6+ dots in a row (TOCs, lists of figures, indexes). Down to 1 TOC-like chunk: a contents column printed without dots, which is harmless.
+3. *Headers/footers* (the 9 PM build's work) were correctly removed: page numbers, "NASA Systems Engineering Handbook", and NIST's "NIST CSWP 29 … February 26, 2024" line.
+
+**Page accuracy check.** For every chunk, I searched the PDF's raw text for its first 6 words. **No chunk was found on a different page than the one it claims.** About 7% of NASA chunks couldn't be found word-for-word because of small text-extraction differences (reading order of two-column pages), not page errors.
+
+**Tests:** 3 new (soft hyphens, dot-leader detection, TOC skipped in a real PDF); 27 in total, all passing.
+
+**Waiting on you:** Day 1 (accounts and deploy). Python 3.12 is still optional.
