@@ -58,6 +58,7 @@ async def ingest(
         "filename": file.filename,
         "page_count": doc.page_count,
         "empty_pages": doc.empty_pages,
+        "stripped_lines": doc.stripped_lines,  # running headers/footers removed before chunking
         "config_id": config,
         "chunk_count": len(chunks),
         "avg_words": round(sum(c.word_count for c in chunks) / len(chunks), 1) if chunks else 0,

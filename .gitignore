@@ -9,6 +9,7 @@ node_modules/
 dist/
 
 # Python
+retrieval/data/manuals/
 .venv/
 __pycache__/
 *.pyc

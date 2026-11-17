@@ -25,6 +25,9 @@ def main():
 
     print(f"File:        {args.pdf.name}")
     print(f"Pages:       {doc.page_count} (no text on: {doc.empty_pages or 'none'})")
+    print(f"Stripped:    {len(doc.stripped_lines)} repeated header/footer line(s)")
+    for line in doc.stripped_lines:
+        print(f"               - {line}")
     print(f"Config:      {config_id(args.strategy, args.size, args.overlap)}")
     print(f"Chunks:      {len(chunks)}")
     if chunks:

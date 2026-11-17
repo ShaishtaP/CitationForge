@@ -6,9 +6,11 @@ page i+1 begins, so any character offset (e.g. the start of a chunk) can be mapp
 
 import re
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import pymupdf
+
+from .cleanup import Paragraph, in_margin, strip_headers_footers
 
 # Pages and paragraphs are separated by a blank line, so chunkers can treat both as paragraph breaks.
 PARAGRAPH_SEP = "\n\n"
@@ -20,6 +22,8 @@ class ParsedDocument:
     page_starts: list[int]
     page_count: int
     empty_pages: list[int]  # pages with no extractable text (e.g. scanned images)
+    # Running headers/footers removed from page edges (digits shown as "#"). Empty if none found.
+    stripped_lines: list[str] = field(default_factory=list)
 
     def page_at(self, offset: int) -> int:
         """1-based page number for a character offset in `text`."""
@@ -31,12 +35,18 @@ def _clean_block(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def _page_text(page: pymupdf.Page) -> str:
+def _page_paragraphs(page: pymupdf.Page) -> list[Paragraph]:
     flags = pymupdf.TEXTFLAGS_BLOCKS | pymupdf.TEXT_DEHYPHENATE
     blocks = page.get_text("blocks", flags=flags, sort=True)
+    height = page.rect.height
+    paragraphs = []
     # Each block is (x0, y0, x1, y1, text, block_no, block_type); block_type 1 is an image.
-    paragraphs = [_clean_block(b[4]) for b in blocks if b[6] == 0]
-    return PARAGRAPH_SEP.join(p for p in paragraphs if p)
+    for x0, y0, x1, y1, text, _, block_type in blocks:
+        text = _clean_block(text)
+        if block_type == 0 and text:
+            # Remember where it sits: headers/footers live in the top and bottom margins.
+            paragraphs.append(Paragraph(text, in_margin(y0, y1, height)))
+    return paragraphs
 
 
 def parse_pdf(data: bytes) -> ParsedDocument:
@@ -46,22 +56,26 @@ def parse_pdf(data: bytes) -> ParsedDocument:
     except Exception as err:
         raise ValueError(f"Could not open PDF: {err}") from err
 
+    with pdf:
+        # Read every page first: spotting headers/footers needs to compare pages with each other.
+        pages = [_page_paragraphs(page) for page in pdf]
+        page_count = pdf.page_count
+
+    pages, stripped = strip_headers_footers(pages)
+
     parts: list[str] = []
     page_starts: list[int] = []
     empty_pages: list[int] = []
     offset = 0
+    for number, paragraphs in enumerate(pages, start=1):
+        if parts:
+            parts.append(PARAGRAPH_SEP)
+            offset += len(PARAGRAPH_SEP)
+        page_starts.append(offset)  # recorded after cleanup, so offsets still map to the right page
+        text = PARAGRAPH_SEP.join(paragraphs)
+        if not text:
+            empty_pages.append(number)
+        parts.append(text)
+        offset += len(text)
 
-    with pdf:
-        for number, page in enumerate(pdf, start=1):
-            if parts:
-                parts.append(PARAGRAPH_SEP)
-                offset += len(PARAGRAPH_SEP)
-            page_starts.append(offset)
-            text = _page_text(page)
-            if not text:
-                empty_pages.append(number)
-            parts.append(text)
-            offset += len(text)
-        page_count = pdf.page_count
-
-    return ParsedDocument("".join(parts), page_starts, page_count, empty_pages)
+    return ParsedDocument("".join(parts), page_starts, page_count, empty_pages, stripped)
