@@ -18,6 +18,7 @@ CitationForge/
 │   └── src/routes/       One file per group of API routes
 ├── retrieval/            Python service (FastAPI)
 │   ├── app/parsing.py    PDF -> text that remembers page numbers
+│   ├── app/cleanup.py    Strips repeated page headers/footers
 │   ├── app/chunking.py   Chunking strategies (fixed, paragraph)
 │   ├── app/storage.py    Saves chunks to MongoDB
 │   ├── app/main.py       API: /health, /ingest
@@ -76,7 +77,7 @@ pytest
 
 ## Chunking strategies
 
-Every chunk stores its character span and its `page_start`/`page_end`, so answers can cite exact pages.
+Before chunking, running headers and footers (lines that repeat in the top/bottom margin of many pages, like "FM 21-76" or "Page 3-4") are removed, so they don't pollute search. Every chunk stores its character span and its `page_start`/`page_end`, so answers can cite exact pages.
 
 | Strategy    | How it splits                                                       | Config id example |
 | ----------- | ------------------------------------------------------------------- | ----------------- |
