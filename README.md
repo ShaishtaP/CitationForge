@@ -13,9 +13,13 @@ CitationForge/
 │   ├── src/api.js        All calls to the backend
 │   └── vite.config.js    Dev proxy: /api -> http://localhost:5000
 ├── server/               Express API
-│   ├── src/index.js      Server entry point
+│   ├── src/index.js      Server entry point (starts the app)
+│   ├── src/app.js        Builds the app: middleware, routes, error handling
 │   ├── src/db.js         MongoDB connection (Mongoose)
-│   └── src/routes/       One file per group of API routes
+│   ├── src/models/       Database models (Document)
+│   ├── src/routes/       One file per group of API routes (health, documents)
+│   ├── src/services/     Calls to the Python service
+│   └── test/             node:test tests (npm test)
 ├── retrieval/            Python service (FastAPI)
 │   ├── app/parsing.py    PDF -> text that remembers page numbers
 │   ├── app/cleanup.py    Strips repeated page headers/footers
@@ -50,7 +54,7 @@ npm run dev
 
 Open http://localhost:5173. You should see "Server online".
 
-**3. Python retrieval service** (terminal 3, optional for now):
+**3. Python retrieval service** (terminal 3, needed for uploads):
 
 ```bash
 cd retrieval
@@ -72,7 +76,15 @@ python cli.py path/to/manual.pdf --strategy fixed --size 200 --overlap 40
 Run the tests:
 
 ```bash
-pytest
+pytest                 # in retrieval/
+npm test               # in server/
+```
+
+Upload a PDF through Express (needs MongoDB and the Python service running):
+
+```bash
+curl -F "file=@retrieval/data/manuals/<file>.pdf" http://localhost:5000/api/documents
+curl http://localhost:5000/api/documents
 ```
 
 ## Chunking strategies

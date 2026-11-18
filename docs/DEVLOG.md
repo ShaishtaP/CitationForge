@@ -61,3 +61,38 @@ Done in a live session with you, after the 9 PM build.
 **Tests:** 3 new (soft hyphens, dot-leader detection, TOC skipped in a real PDF); 27 in total, all passing.
 
 **Waiting on you:** Day 1 (accounts and deploy). Python 3.12 is still optional.
+
+## Day 3: Express Document model and upload route (2026-11-18, evening)
+
+Built in a live session, a day early, so tonight's 9 PM run moves on to Day 4.
+
+**What I built**
+
+- `POST /api/documents`: upload a PDF (form field `file`, optional `title`). Express saves a Document record as `processing`, sends the PDF to Python's `/ingest`, then marks it `ready` with its page and chunk counts, or `failed` with the reason.
+- `GET /api/documents`: lists uploaded documents, newest first.
+
+**Why it works this way (plain words)**
+
+- *Express in the middle.* The React app will only ever talk to Express. Express keeps the list of documents; Python does the heavy PDF work. Each does one job.
+- *multer, in memory.* multer reads the upload into memory. We don't save the PDF to disk because free hosts wipe their disk, and Python only needs it for a moment.
+- *A fingerprint as the id.* `docId` is a hash of the file's bytes (the same one Python uses). Uploading the same manual twice returns the existing record (`"duplicate": true`) instead of making a copy. A `failed` document can simply be uploaded again.
+- *Real PDF check.* It checks that the file starts with `%PDF`, because renaming `notes.txt` to `notes.pdf` shouldn't fool it.
+- *No database? Say so.* Without `MONGODB_URI`, Mongoose would wait forever. The route answers `503 Database not connected` right away instead.
+- *`app.js` vs `index.js`.* `app.js` builds the app; `index.js` starts it and connects to MongoDB. Tests build their own app with a fake database and a fake Python, so they run without Atlas.
+
+**Files changed:** `server/src/models/Document.js`, `server/src/routes/documents.js`, `server/src/services/retrieval.js`, `server/src/app.js` (new), `server/src/index.js`, `server/test/` (new), `server/package.json` (multer, `npm test`), `server/.env.example` (`RETRIEVAL_URL`), `README.md`.
+
+**Tests:** 13 new Node tests (`cd server && npm test`), all passing: upload, custom title, duplicates, non-PDF, over 20 MB (413), Python failing (502, marked failed), Python not saving, retrying a failed upload, listing, and the multipart call to Python.
+
+**Checked for real:** with both servers running, Express sent the NIST manual to the real Python service and got back 32 pages and 52 chunks (same as Day 2) in about 0.2 seconds. The real upload route answered `Database not connected. Set MONGODB_URI in server/.env.` because Atlas isn't set up yet.
+
+**How to try it** (after Day 1):
+
+```bash
+cd retrieval && .venv\Scripts\python -m uvicorn app.main:app --port 8000
+cd server && npm run dev
+curl -F "file=@retrieval/data/manuals/nist_cybersecurity_framework_2.0.pdf" http://localhost:5000/api/documents
+curl http://localhost:5000/api/documents
+```
+
+**Waiting on you:** Day 1 (Atlas), then put the same `MONGODB_URI` in `retrieval/.env` too. Day 3 is `[~]` until an upload saves chunks to Atlas.

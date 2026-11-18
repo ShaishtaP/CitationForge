@@ -14,6 +14,7 @@ A scheduled task builds one day of this plan every evening at 9 PM, starting **T
 Things only you can do: creating accounts, passwords, API keys, downloads. The daily build adds to this list; you tick items off.
 
 - [ ] Day 1: create MongoDB Atlas, Render and Vercel accounts and deploy by following [DEPLOY.md](DEPLOY.md). Paste the Atlas connection string into `server/.env` and `retrieval/.env`.
+- [ ] Day 3: after Day 1, also create `retrieval/.env` (copy `retrieval/.env.example`) and paste the **same** `MONGODB_URI` there, so Python can save chunks. Then start both servers and upload a manual: `curl -F "file=@retrieval/data/manuals/nist_cybersecurity_framework_2.0.pdf" http://localhost:5000/api/documents`. It should answer `"status":"ready"` with 52 chunks. In Atlas → Browse Collections you'll see `documents` and `chunks`.
 - [x] Day 2: download public-domain manuals into `retrieval/data/manuals/`. Done 17 Nov: NASA Systems Engineering Handbook and NIST Cybersecurity Framework 2.0 (sources in [retrieval/data/SOURCES.md](../retrieval/data/SOURCES.md)).
 - [ ] Day 2 (optional now, needed for parity with deployment): install Python 3.12 from https://www.python.org/downloads/ (tick "Add python.exe to PATH"). Everything works on your current Python 3.15, so this is not blocking; the next build will switch `retrieval\.venv` to 3.12 once `py -0` lists it.
 
@@ -21,7 +22,7 @@ Things only you can do: creating accounts, passwords, API keys, downloads. The d
 
 - [~] **Day 1 (Tue 17 Nov):** *(you)* Create MongoDB Atlas, Render and Vercel accounts and follow [DEPLOY.md](DEPLOY.md). The deploy code is already done. *Done when:* the live link shows two green pills.
 - [x] **Day 2 (Wed 18 Nov):** Install Python 3.12, pick 3–4 public-domain manuals, run `cli.py` on them, strip repeated page headers/footers. *Done when:* chunks look clean on real manuals.
-- [ ] **Day 3 (Thu 19 Nov):** Express Document model and upload route that forwards PDFs to Python `/ingest`. *Done when:* uploading through Express saves chunks to Atlas.
+- [~] **Day 3 (Thu 19 Nov):** Express Document model and upload route that forwards PDFs to Python `/ingest`. *Done when:* uploading through Express saves chunks to Atlas. *(Code and tests done 18 Nov; the Atlas check waits on Day 1.)*
 - [ ] **Day 4 (Fri 20 Nov):** React upload page and documents list. *Done when:* you can upload a PDF in the browser.
 - [ ] **Day 5 (Sat 21 Nov):** Python: embed every chunk with a free local model and store vectors in MongoDB. *Done when:* chunks in the database have vectors.
 - [ ] **Day 6 (Sun 22 Nov):** Python `/search` endpoint returning the top 5 chunks with pages. *Done when:* a question returns the right pages.
