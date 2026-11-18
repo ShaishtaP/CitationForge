@@ -1,0 +1,50 @@
+// Tests for the call to Python's /ingest, using a tiny fake Python server.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import { ingestPdf } from "../src/services/retrieval.js";
+
+// Starts a fake service that records what it received and replies with `reply`.
+async function fakePython(status, reply) {
+  const received = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      received.push({ url: req.url, type: req.headers["content-type"], body });
+      res.writeHead(status, { "content-type": "application/json" });
+      res.end(JSON.stringify(reply));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, resolve));
+  process.env.RETRIEVAL_URL = `http://localhost:${server.address().port}/`;
+  return { server, received };
+}
+
+test("sends the PDF and doc_id as a multipart form to /ingest", async () => {
+  const { server, received } = await fakePython(200, { page_count: 2, chunk_count: 4, saved: true });
+  try {
+    const result = await ingestPdf(Buffer.from("%PDF-1.4"), "a.pdf", "abc123");
+    assert.equal(result.chunk_count, 4);
+    assert.equal(received[0].url, "/ingest"); // trailing slash in RETRIEVAL_URL is handled
+    assert.match(received[0].type, /multipart\/form-data/);
+    assert.match(received[0].body, /filename="a.pdf"/);
+    assert.match(received[0].body, /name="doc_id"\r\n\r\nabc123/);
+  } finally {
+    server.close();
+  }
+});
+
+test("passes on Python's error message", async () => {
+  const { server } = await fakePython(400, { detail: "PDF has no text" });
+  try {
+    await assert.rejects(ingestPdf(Buffer.from("%PDF"), "a.pdf", "x"), /400: PDF has no text/);
+  } finally {
+    server.close();
+  }
+});
+
+test("explains when Python is not running", async () => {
+  process.env.RETRIEVAL_URL = "http://localhost:1"; // nothing listens on port 1
+  await assert.rejects(ingestPdf(Buffer.from("%PDF"), "a.pdf", "x"), /unreachable at http:\/\/localhost:1/);
+});
