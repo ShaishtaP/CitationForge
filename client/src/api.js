@@ -3,8 +3,39 @@
 // In production (Vercel) we set VITE_API_URL to the Render server's URL.
 const API_URL = import.meta.env.VITE_API_URL || ''
 
+// The server answers errors as JSON like { "error": "..." }. Show that message to the user
+// instead of a bare status code, because it says what to fix (e.g. "Set MONGODB_URI").
+async function readError(res) {
+  try {
+    const body = await res.json()
+    if (body.error) return body.error
+  } catch {
+    // Not JSON (e.g. the proxy couldn't reach Express): fall through to the status code.
+  }
+  return `Server responded with ${res.status}`
+}
+
 export async function getHealth() {
   const res = await fetch(`${API_URL}/api/health`)
-  if (!res.ok) throw new Error(`Server responded with ${res.status}`)
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
+// GET /api/documents: the uploaded PDFs, newest first.
+export async function listDocuments() {
+  const res = await fetch(`${API_URL}/api/documents`)
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
+// POST /api/documents: send the PDF as a form upload (the same as an HTML <form> would).
+// We don't set Content-Type ourselves: the browser adds it with the right "boundary".
+export async function uploadDocument(file, title) {
+  const form = new FormData()
+  form.append('file', file)
+  if (title) form.append('title', title)
+
+  const res = await fetch(`${API_URL}/api/documents`, { method: 'POST', body: form })
+  if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }

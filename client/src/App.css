@@ -34,3 +34,91 @@ h1 {
 
 .status-online .dot { background: #16a34a; }
 .status-offline .dot { background: #dc2626; }
+
+/* Day 4: upload form and documents list */
+.card {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.card h2 {
+  margin: 0 0 16px;
+  font-size: 1.2rem;
+}
+
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.upload label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.upload input[type='text'] {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.upload button {
+  align-self: flex-start;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.upload button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.message { margin: 0; font-size: 0.9rem; }
+.message-ok { color: #16a34a; }
+.message-error { color: #dc2626; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.doc {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere; /* long file names wrap instead of widening the page on phones */
+}
+
+.doc:first-child { border-top: none; }
+
+.badge {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+}
+
+.badge-ready { color: #16a34a; border-color: #16a34a; }
+.badge-processing { color: #d97706; border-color: #d97706; }
+.badge-failed { color: #dc2626; border-color: #dc2626; }

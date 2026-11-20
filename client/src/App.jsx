@@ -1,11 +1,20 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from './api.js'
+import { useCallback, useEffect, useState } from 'react'
+import { getHealth, listDocuments } from './api.js'
+import DocumentList from './components/DocumentList.jsx'
+import UploadForm from './components/UploadForm.jsx'
 import './App.css'
 
 function App() {
   // 'checking' -> ('waking' ->) 'online' or 'offline'
   const [status, setStatus] = useState('checking')
   const [health, setHealth] = useState(null)
+
+  // The documents list lives here (not inside DocumentList) so that the upload form
+  // can ask for a refresh after an upload.
+  const [documents, setDocuments] = useState([])
+  const [docsError, setDocsError] = useState(null)
+  // true until the first answer arrives, so an empty list says "Loading…", not "No documents".
+  const [docsLoading, setDocsLoading] = useState(true)
 
   // Runs once when the page loads: ask the server if it's alive.
   useEffect(() => {
@@ -22,6 +31,22 @@ function App() {
 
     return () => clearTimeout(wakingTimer)
   }, [])
+
+  // useCallback keeps the same function between renders, so the effect below runs only once.
+  const refreshDocuments = useCallback(() => {
+    listDocuments()
+      .then((docs) => {
+        setDocuments(docs)
+        setDocsError(null)
+      })
+      .catch((err) => setDocsError(err.message)) // e.g. "Database not connected…"
+      .finally(() => setDocsLoading(false))
+  }, [])
+
+  // Load the list once the server is known to be online.
+  useEffect(() => {
+    if (status === 'online') refreshDocuments()
+  }, [status, refreshDocuments])
 
   return (
     <main className="page">
@@ -43,6 +68,13 @@ function App() {
           <span className="dot" />
           Database: {health.database}
         </div>
+      )}
+
+      {status === 'online' && (
+        <>
+          <UploadForm onUploaded={refreshDocuments} />
+          <DocumentList documents={documents} error={docsError} loading={docsLoading} />
+        </>
       )}
     </main>
   )
