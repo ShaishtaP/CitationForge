@@ -1,6 +1,21 @@
 import pymupdf
 import pytest
 
+from app.embeddings import HashEmbedder, set_embedder
+from app.storage import MemoryStore, set_store
+
+
+@pytest.fixture(autouse=True)
+def fast_offline_services():
+    """Every test gets the quick word-matching embedder and an empty in-memory store,
+    so tests never download a model or touch a real database."""
+    store = MemoryStore()
+    set_embedder(HashEmbedder())
+    set_store(store)
+    yield store
+    set_store(None)
+    set_embedder(None)
+
 
 def _make_pdf(pages: list[list[str]]) -> bytes:
     """Build a PDF in memory. Each page is a list of paragraphs."""

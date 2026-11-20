@@ -1,18 +1,99 @@
-"""Save chunks to MongoDB, in the same database the Express server uses.
+"""Where chunks (and their vectors) are kept.
 
-Everything here is optional: without MONGODB_URI the service still parses and chunks,
-it just doesn't save anything.
+- MongoStore: the real one, in the same MongoDB database the Express server uses.
+- MemoryStore: used when MONGODB_URI is empty. Chunks live only until the service restarts,
+  but upload -> search -> answer can be tried without a database (and tested).
+
+Both have the same methods, so the rest of the code doesn't care which one it gets.
+Each store keeps a `version` number that goes up on every save; search uses it to know
+when its in-memory copy of the vectors is out of date.
 """
 
 import os
 from datetime import datetime, timezone
 
+import numpy as np
 from pymongo import ASCENDING, MongoClient
 from pymongo.database import Database
 
 from .chunking import Chunk
 
+
+def _rows(doc_id: str, config: str, model: str, chunks: list[Chunk], vectors: np.ndarray) -> list[dict]:
+    now = datetime.now(timezone.utc)
+    return [
+        {
+            "doc_id": doc_id,
+            "config_id": config,
+            "created_at": now,
+            **chunk.to_dict(),
+            # Plain lists, because MongoDB can't store NumPy arrays directly.
+            "embedding": vector.tolist(),
+            "embedding_model": model,
+        }
+        for chunk, vector in zip(chunks, vectors)
+    ]
+
+
+class MemoryStore:
+    kind = "memory"
+
+    def __init__(self):
+        self._rows: list[dict] = []
+        self.version = 0
+
+    def save_chunks(self, doc_id, config, model, chunks, vectors) -> None:
+        # Replace this document's chunks for this config (re-uploading shouldn't duplicate them).
+        self._rows = [r for r in self._rows if not (r["doc_id"] == doc_id and r["config_id"] == config)]
+        self._rows.extend(_rows(doc_id, config, model, chunks, vectors))
+        self.version += 1
+
+    def load(self, config: str, model: str) -> list[dict]:
+        return [r for r in self._rows if r["config_id"] == config and r["embedding_model"] == model]
+
+    def stale(self, model: str) -> list[dict]:
+        """Chunks embedded with a different model (e.g. the fallback, before Python 3.12)."""
+        return [r for r in self._rows if r.get("embedding_model") != model]
+
+    def set_embeddings(self, rows: list[dict], vectors: np.ndarray, model: str) -> None:
+        for row, vector in zip(rows, vectors):
+            row["embedding"] = vector.tolist()
+            row["embedding_model"] = model
+        self.version += 1
+
+
+class MongoStore:
+    kind = "mongodb"
+
+    def __init__(self, db: Database):
+        self.db = db
+        self.version = 0
+
+    def save_chunks(self, doc_id, config, model, chunks, vectors) -> None:
+        # Indexes make lookups fast; creating one that already exists does nothing.
+        self.db.chunks.create_index([("doc_id", ASCENDING), ("config_id", ASCENDING), ("index", ASCENDING)])
+        self.db.chunks.create_index([("config_id", ASCENDING), ("embedding_model", ASCENDING)])
+        self.db.chunks.delete_many({"doc_id": doc_id, "config_id": config})
+        if chunks:
+            self.db.chunks.insert_many(_rows(doc_id, config, model, chunks, vectors))
+        self.version += 1
+
+    def load(self, config: str, model: str) -> list[dict]:
+        return list(self.db.chunks.find({"config_id": config, "embedding_model": model}, {"_id": 0}))
+
+    def stale(self, model: str) -> list[dict]:
+        return list(self.db.chunks.find({"embedding_model": {"$ne": model}}, {"_id": 1, "text": 1}))
+
+    def set_embeddings(self, rows: list[dict], vectors: np.ndarray, model: str) -> None:
+        for row, vector in zip(rows, vectors):
+            self.db.chunks.update_one(
+                {"_id": row["_id"]}, {"$set": {"embedding": vector.tolist(), "embedding_model": model}}
+            )
+        self.version += 1
+
+
 _client: MongoClient | None = None
+_store = None
 
 
 def get_db() -> Database | None:
@@ -25,6 +106,21 @@ def get_db() -> Database | None:
     return _client[os.getenv("MONGODB_DB", "citationforge")]
 
 
+def get_store():
+    """MongoStore when MONGODB_URI is set, otherwise MemoryStore. Created once."""
+    global _store
+    if _store is None:
+        db = get_db()
+        _store = MongoStore(db) if db is not None else MemoryStore()
+    return _store
+
+
+def set_store(store) -> None:
+    """Swap the store (tests use a fresh MemoryStore each time)."""
+    global _store
+    _store = store
+
+
 def db_status() -> str:
     db = get_db()
     if db is None:
@@ -34,20 +130,3 @@ def db_status() -> str:
         return "connected"
     except Exception:
         return "error"
-
-
-def save_chunks(doc_id: str, config: str, chunks: list[Chunk]) -> bool:
-    """Replace this document's chunks for one chunking config. Returns False if no database."""
-    db = get_db()
-    if db is None:
-        return False
-
-    collection = db.chunks
-    collection.create_index([("doc_id", ASCENDING), ("config_id", ASCENDING), ("index", ASCENDING)])
-    collection.delete_many({"doc_id": doc_id, "config_id": config})
-    if chunks:
-        now = datetime.now(timezone.utc)
-        collection.insert_many(
-            [{"doc_id": doc_id, "config_id": config, "created_at": now, **c.to_dict()} for c in chunks]
-        )
-    return True

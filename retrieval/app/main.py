@@ -12,8 +12,9 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 load_dotenv()
 
 from .chunking import STRATEGIES, chunk_document, config_id  # noqa: E402
+from .embeddings import get_embedder  # noqa: E402
 from .parsing import parse_pdf  # noqa: E402
-from .storage import db_status, save_chunks  # noqa: E402
+from .storage import db_status, get_store  # noqa: E402
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB keeps the free tier healthy
 
@@ -22,7 +23,12 @@ app = FastAPI(title="CitationForge retrieval service")
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "citationforge-retrieval", "database": db_status()}
+    return {
+        "status": "ok",
+        "service": "citationforge-retrieval",
+        "database": db_status(),
+        "embedder": get_embedder().name,
+    }
 
 
 @app.post("/ingest")
@@ -32,7 +38,7 @@ async def ingest(
     size: int = Form(200, ge=20, le=2000, description="Max words per chunk"),
     overlap: int = Form(40, ge=0, description="Words shared by neighbouring chunks (fixed only)"),
     doc_id: str | None = Form(None, description="Defaults to a hash of the file"),
-    save: bool = Form(True, description="Save chunks to MongoDB if configured"),
+    save: bool = Form(True, description="Embed and store the chunks (MongoDB, or memory without it)"),
 ):
     if strategy not in STRATEGIES:
         raise HTTPException(400, f"strategy must be one of: {', '.join(sorted(STRATEGIES))}")
@@ -51,7 +57,15 @@ async def ingest(
     chunks = chunk_document(doc, strategy, size, overlap)
     doc_id = doc_id or hashlib.sha256(data).hexdigest()[:16]
     config = config_id(strategy, size, overlap)
-    saved = save and save_chunks(doc_id, config, chunks)
+
+    stored_in = None
+    if save:
+        # Embed every chunk now, once, so searching later only has to embed the question.
+        embedder = get_embedder()
+        vectors = embedder.embed_documents([c.text for c in chunks])
+        store = get_store()
+        store.save_chunks(doc_id, config, embedder.name, chunks, vectors)
+        stored_in = store.kind
 
     return {
         "doc_id": doc_id,
@@ -62,6 +76,23 @@ async def ingest(
         "config_id": config,
         "chunk_count": len(chunks),
         "avg_words": round(sum(c.word_count for c in chunks) / len(chunks), 1) if chunks else 0,
-        "saved": saved,
+        # "saved" means kept for good (in MongoDB). Express treats anything else as not saved.
+        "saved": stored_in == "mongodb",
+        "stored_in": stored_in,  # "mongodb", "memory" (lost on restart) or None (save=false)
+        "embedding_model": get_embedder().name if save else None,
         "preview": [c.to_dict() for c in chunks[:3]],
     }
+
+
+@app.post("/reembed")
+def reembed():
+    """Re-embed chunks made with a different model, e.g. after switching to Python 3.12 and
+    the real model. Without this, search would skip them (vectors from different models
+    can't be compared)."""
+    embedder = get_embedder()
+    store = get_store()
+    rows = store.stale(embedder.name)
+    for i in range(0, len(rows), 64):  # in batches, so memory stays small
+        batch = rows[i : i + 64]
+        store.set_embeddings(batch, embedder.embed_documents([r["text"] for r in batch]), embedder.name)
+    return {"embedding_model": embedder.name, "reembedded": len(rows)}
