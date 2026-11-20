@@ -1,0 +1,104 @@
+import { useState } from 'react'
+import { abstainLabel, formatPages, splitCitations } from '../utils.js'
+
+// One answer: text with clickable [n] citations, the cited sources, and a "why" panel.
+export default function AnswerCard({ message }) {
+  // Which citation number is highlighted (after clicking [n] in the text).
+  const [active, setActive] = useState(null)
+
+  if (message.abstained) {
+    return (
+      <div className="answer abstained">
+        <div className="abstain-title">Not answered</div>
+        <p>{message.answer}</p>
+        <p className="muted small">{abstainLabel(message.abstainReason)}</p>
+        <WhyPanel message={message} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="answer">
+      <p className="answer-text">
+        {splitCitations(message.answer).map((part, i) =>
+          part.cite ? (
+            <button
+              key={i}
+              type="button"
+              className={`cite ${active === part.cite ? 'cite-active' : ''}`}
+              onClick={() => setActive(active === part.cite ? null : part.cite)}
+              title="Show this source"
+            >
+              {part.cite}
+            </button>
+          ) : (
+            <span key={i}>{part.text}</span>
+          ),
+        )}
+      </p>
+
+      <div className="sources">
+        {message.citations.map((c) => (
+          <div key={c.n} className={`source ${active === c.n ? 'source-active' : ''}`}>
+            <div className="source-head">
+              <span className="cite cite-static">{c.n}</span>
+              <strong>{c.title}</strong>
+              <span className="muted small">{formatPages(c.pageStart, c.pageEnd)}</span>
+            </div>
+            <p className="snippet">{c.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <WhyPanel message={message} />
+    </div>
+  )
+}
+
+// Day 12: everything the AI saw and the numbers behind the decision, folded away by default.
+function WhyPanel({ message }) {
+  const cited = new Set(message.citations.map((c) => c.n))
+  const { topScore, minScore } = message
+  // Show the best score against the "too weak to answer" line as a simple bar.
+  const percent = (score) => `${Math.max(0, Math.min(1, score ?? 0)) * 100}%`
+
+  return (
+    <details className="why">
+      <summary>Why this answer?</summary>
+
+      {topScore != null && (
+        <div className="score-row">
+          <span className="small">
+            Best match {topScore.toFixed(2)} · must reach {minScore.toFixed(2)} to answer
+          </span>
+          <div className="score-bar" aria-hidden="true">
+            <div
+              className={`score-fill ${topScore >= minScore ? 'score-pass' : 'score-fail'}`}
+              style={{ width: percent(topScore) }}
+            />
+            <div className="score-line" style={{ left: percent(minScore) }} />
+          </div>
+        </div>
+      )}
+
+      <ol className="passages">
+        {message.passages.map((p) => (
+          <li key={p.n} className={cited.has(p.n) ? 'passage-cited' : ''}>
+            <div className="small">
+              <strong>[{p.n}]</strong> {p.title} · {formatPages(p.pageStart, p.pageEnd)} · score{' '}
+              {p.score.toFixed(2)}
+              {cited.has(p.n) && <span className="badge badge-ready">cited</span>}
+            </div>
+            <p className="snippet">{p.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <p className="muted small">
+        {message.model ? `${message.model} · ` : 'No AI call (stopped at gate 1) · '}
+        {message.usage.promptTokens + message.usage.completionTokens} tokens ·{' '}
+        {Math.round(message.latencyMs.total)} ms
+      </p>
+    </details>
+  )
+}

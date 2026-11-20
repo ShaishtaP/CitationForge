@@ -122,3 +122,218 @@ h1 {
 .badge-ready { color: #16a34a; border-color: #16a34a; }
 .badge-processing { color: #d97706; border-color: #d97706; }
 .badge-failed { color: #dc2626; border-color: #dc2626; }
+
+/* Days 11–12: chat with citations */
+.chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.link-button {
+  border: none;
+  background: none;
+  color: #2563eb;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.doc-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: none;
+}
+
+.doc-filter legend { padding: 0; margin-bottom: 6px; }
+.doc-filter label { display: inline-flex; align-items: center; gap: 6px; }
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.question {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 8px 14px;
+  border-radius: 14px 14px 4px 14px;
+  background: #2563eb;
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px 14px 14px 14px;
+  overflow-wrap: anywhere;
+}
+
+.answer p { margin: 0 0 10px; }
+.answer-text { line-height: 1.7; }
+
+.abstained {
+  border-color: #d97706;
+  background: rgb(217 119 6 / 0.06);
+}
+
+.abstain-title {
+  font-weight: 600;
+  color: #d97706;
+  margin-bottom: 4px;
+}
+
+/* [n] citation numbers: small round buttons inside the text */
+.cite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4em;
+  height: 1.4em;
+  margin: 0 2px;
+  padding: 0 4px;
+  border: 1px solid #2563eb;
+  border-radius: 999px;
+  background: transparent;
+  color: #2563eb;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: 0.15em;
+  cursor: pointer;
+}
+
+.cite-active,
+.cite:hover { background: #2563eb; color: white; }
+.cite-static { cursor: default; flex-shrink: 0; }
+.cite-static:hover { background: transparent; color: #2563eb; }
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.source {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.source-active {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgb(37 99 235 / 0.2);
+}
+
+.source-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.snippet {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 4; /* long passages stay short until opened */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+/* Day 12: the "Why this answer?" panel */
+.why summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #2563eb;
+}
+
+.why[open] summary { margin-bottom: 10px; }
+
+.score-row { margin-bottom: 12px; }
+
+.score-bar {
+  position: relative;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.score-fill { height: 100%; border-radius: 999px; }
+.score-pass { background: #16a34a; }
+.score-fail { background: #d97706; }
+
+.score-line {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 16px;
+  background: var(--text);
+}
+
+.passages {
+  margin: 0 0 10px;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.passages li {
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+}
+
+.passages li.passage-cited { border-left-color: #16a34a; }
+.passages .badge { margin-left: 8px; }
+
+.ask {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.ask textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.ask button {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ask button:disabled { opacity: 0.5; cursor: default; }

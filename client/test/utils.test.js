@@ -1,7 +1,14 @@
 // Run with: npm test (uses Node's built-in test runner, nothing to install).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { checkPdfFile, formatBytes, MAX_UPLOAD_BYTES } from '../src/utils.js'
+import {
+  abstainLabel,
+  checkPdfFile,
+  formatBytes,
+  formatPages,
+  MAX_UPLOAD_BYTES,
+  splitCitations,
+} from '../src/utils.js'
 
 // A plain object is enough: checkPdfFile only reads name, type and size.
 const fakeFile = (name, type, size) => ({ name, type, size })
@@ -31,4 +38,26 @@ test('formats sizes for people', () => {
   assert.equal(formatBytes(500), '500 B')
   assert.equal(formatBytes(2048), '2 KB')
   assert.equal(formatBytes(1.5 * 1024 * 1024), '1.5 MB')
+})
+
+test('splits an answer into text and citation numbers', () => {
+  assert.deepEqual(splitCitations('Boil it [1][3]. Then cool [2]'), [
+    { text: 'Boil it ' },
+    { cite: 1 },
+    { cite: 3 },
+    { text: '. Then cool ' },
+    { cite: 2 },
+  ])
+  assert.deepEqual(splitCitations('No citations.'), [{ text: 'No citations.' }])
+  assert.deepEqual(splitCitations(''), [])
+})
+
+test('formats page ranges', () => {
+  assert.equal(formatPages(8, 8), 'p. 8')
+  assert.equal(formatPages(8, 9), 'pp. 8–9')
+})
+
+test('explains abstain reasons in words', () => {
+  assert.match(abstainLabel('low_retrieval_score'), /gate 1/)
+  assert.equal(abstainLabel('something_new'), 'something_new')
 })

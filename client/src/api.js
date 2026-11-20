@@ -39,3 +39,22 @@ export async function uploadDocument(file, title) {
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }
+
+// POST /api/ask: ask about the documents. docIds limits the search (empty = all documents);
+// conversationId keeps follow-up questions in the same chat.
+export async function askQuestion(question, { docIds = [], conversationId } = {}) {
+  const res = await fetch(`${API_URL}/api/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question, docIds, conversationId }),
+  })
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
+// GET /api/ask?conversationId=...: an earlier chat's messages (needs the database).
+export async function getConversation(conversationId) {
+  const res = await fetch(`${API_URL}/api/ask?conversationId=${encodeURIComponent(conversationId)}`)
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}

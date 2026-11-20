@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getHealth, listDocuments } from './api.js'
+import ChatPanel from './components/ChatPanel.jsx'
 import DocumentList from './components/DocumentList.jsx'
 import UploadForm from './components/UploadForm.jsx'
 import './App.css'
@@ -72,6 +73,7 @@ function App() {
 
       {status === 'online' && (
         <>
+          <ChatPanel documents={documents} />
           <UploadForm onUploaded={refreshDocuments} />
           <DocumentList documents={documents} error={docsError} loading={docsLoading} />
         </>

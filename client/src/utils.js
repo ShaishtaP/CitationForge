@@ -20,3 +20,34 @@ export function formatBytes(bytes) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
+
+// "Boil it [1][3]." -> [{text: "Boil it "}, {cite: 1}, {cite: 3}, {text: "."}]
+// The chat turns each {cite} into a clickable number that highlights its source.
+export function splitCitations(answer) {
+  const parts = []
+  let last = 0
+  for (const match of answer.matchAll(/\[(\d+)\]/g)) {
+    if (match.index > last) parts.push({ text: answer.slice(last, match.index) })
+    parts.push({ cite: Number(match[1]) })
+    last = match.index + match[0].length
+  }
+  if (last < answer.length) parts.push({ text: answer.slice(last) })
+  return parts
+}
+
+// 8, 8 -> "p. 8"   8, 9 -> "pp. 8–9"
+export function formatPages(start, end) {
+  return start === end ? `p. ${start}` : `pp. ${start}–${end}`
+}
+
+// Why the assistant didn't answer, in words (matches Python's abstain reasons).
+const ABSTAIN_LABELS = {
+  no_passages: 'No documents to search',
+  low_retrieval_score: 'Nothing relevant found (gate 1: search score too low)',
+  insufficient_evidence: 'Passages not enough (gate 2: the AI found no support)',
+  no_valid_citations: 'Answer had no valid citations',
+}
+
+export function abstainLabel(reason) {
+  return ABSTAIN_LABELS[reason] ?? reason
+}
