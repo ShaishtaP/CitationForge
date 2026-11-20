@@ -262,3 +262,42 @@ Built together because the gates live inside the answer pipeline.
 **Files changed:** `server/src/models/ChatMessage.js`, `server/src/routes/ask.js` (new), `server/src/services/retrieval.js` (`askQuestion`, `RetrievalError`), `server/src/app.js`, `server/test/ask.test.js` (new), `server/test/retrieval.test.js`.
 
 **Tests:** 7 new, 20 server tests in total, all passing.
+
+## Days 11–12: chat with citations and the "why this answer" panel (2026-11-20)
+
+**What I built**
+
+- `client/src/components/ChatPanel.jsx`: the "Ask the documents" box at the top of the page. Enter sends (Shift+Enter = new line). It shows "Searching the documents…" while waiting, and any error (like "GROQ_API_KEY is not set") next to the question it belongs to. With two or more ready documents you can tick which ones to search. **New chat** starts over; the chat id is remembered, so with Atlas connected a refresh brings the chat back.
+- `client/src/components/AnswerCard.jsx`: one answer.
+  - Every `[n]` becomes a small round button; clicking it highlights that source's card (document title, pages, snippet).
+  - **Abstentions** look different on purpose: an orange "Not answered" box with the reason in words (e.g. "gate 1: search score too low").
+  - **"Why this answer?"** (Day 12), folded away by default: a bar showing the best match score against the "must reach" line, every passage the AI saw (cited ones marked green), the model, tokens and time.
+- `client/src/utils.js`: `splitCitations`, `formatPages`, `abstainLabel`, tested with plain Node.
+- `client/src/api.js`: `askQuestion`, `getConversation`.
+
+**Why (plain words)**
+
+- *Citations as buttons* turn "trust me" into "check me": one click shows the exact page and words behind a sentence.
+- *The "why" panel* makes abstaining understandable instead of looking broken: you can see the best match was 0.20 and needed 0.24.
+- *Helpers outside React* (splitting `[n]` out of the text) can be tested without a browser.
+
+**Checked in the browser** (real React → real Express → real Python with both manuals in memory). There's no Groq key yet, so for this check only I ran Python with a throwaway **stand-in AI** that answers by quoting passage [1] (a script in a scratch folder, not in the project):
+- "What happens at a Preliminary Design Review (PDR)?" → answer with citation `1` → card "nasa · pp. 171–172" with the snippet; clicking `1` highlights it.
+- "Who won the 2022 football world cup?" → "Not answered · gate 1"; the why panel shows "Best match 0.20 · must reach 0.24".
+- Phone width (375 px): nothing overflows sideways. No errors in the browser console (only the expected 503s: no database yet).
+
+**A fix found while testing:** with the big NASA manual loaded, the football question first got *through* gate 1, because the word-matching stand-in's threshold (0.15) was too low. I compared 8 questions: off-topic ones scored up to 0.21 and real ones from 0.25, so the stand-in's threshold is now **0.24**. That's a quick calibration for a temporary model; the real tuning happens on the dev set (Day 24) with the real model.
+
+**Files changed:** `client/src/components/ChatPanel.jsx`, `client/src/components/AnswerCard.jsx` (new), `client/src/App.jsx`, `client/src/App.css`, `client/src/api.js`, `client/src/utils.js`, `client/test/utils.test.js`, `retrieval/app/embeddings.py` (threshold), `README.md`.
+
+**Tests:** 3 new client tests (9 total). Everything green: retrieval 59, server 20, client 9, plus lint and build.
+
+## Where things stand after the live build (2026-11-20)
+
+Days 2–12 are built. Most are `[~]` because three things only you can do are still open:
+
+1. **MongoDB Atlas** (Day 1): saves documents, chunks and chat history for good.
+2. **Python 3.12** (Day 5): turns on the real embedding model. Search gets much better at matching meaning.
+3. **Groq API key** (Day 8): real AI answers.
+
+With just the Groq key you can already try real answers: start Python, upload a manual at http://localhost:8000/docs (`/ingest`, it stays in memory), then ask in the browser. The 9 PM task is paused while we build live; it can be turned back on any time.
