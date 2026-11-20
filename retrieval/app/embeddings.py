@@ -31,7 +31,9 @@ class HashEmbedder:
 
     name = "hash-512"
     # Word overlap gives lower scores than a real model, so its "too weak to answer" line is lower.
-    default_min_score = 0.15
+    # 0.24: on both manuals, off-topic questions topped out at 0.21 and real ones started at 0.25
+    # (8 hand-picked questions, 20 Nov). Proper tuning happens on the dev set (Day 24).
+    default_min_score = 0.24
 
     _WORD = re.compile(r"[a-z0-9]+")
     _STOPWORDS = frozenset("a an and are as at be by for from how in is it of on or that the this to what when where which who why with".split())
