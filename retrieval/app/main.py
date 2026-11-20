@@ -13,8 +13,10 @@ from pydantic import BaseModel, Field
 
 load_dotenv()
 
+from .answer import answer_question  # noqa: E402
 from .chunking import STRATEGIES, chunk_document, config_id  # noqa: E402
 from .embeddings import get_embedder  # noqa: E402
+from .llm import LLMError, LLMNotConfigured, llm_status  # noqa: E402
 from .parsing import parse_pdf  # noqa: E402
 from .search import DEFAULT_CONFIG, search  # noqa: E402
 from .storage import db_status, get_store  # noqa: E402
@@ -31,6 +33,7 @@ def health():
         "service": "citationforge-retrieval",
         "database": db_status(),
         "embedder": get_embedder().name,
+        "llm": llm_status(),
     }
 
 
@@ -119,3 +122,21 @@ def search_chunks(req: SearchRequest):
         "hits": hits,
         "took_ms": round((time.perf_counter() - started) * 1000, 1),
     }
+
+
+class AnswerRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    k: int = Field(5, ge=1, le=10, description="How many passages the LLM sees")
+    doc_ids: list[str] | None = Field(None, description="Only use these documents (default: all)")
+    config_id: str = Field(DEFAULT_CONFIG, description="Which chunking setup to search")
+    min_score: float | None = Field(None, description="Gate 1 threshold (default: ABSTAIN_MIN_SCORE or the embedder's)")
+
+
+@app.post("/answer")
+def answer(req: AnswerRequest):
+    try:
+        return answer_question(req.question, req.k, req.doc_ids, req.config_id, req.min_score)
+    except LLMNotConfigured as err:
+        raise HTTPException(503, str(err)) from err  # 503: works once the key is added
+    except LLMError as err:
+        raise HTTPException(502, str(err)) from err  # 502: the LLM service behind us failed

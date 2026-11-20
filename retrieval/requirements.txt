@@ -8,3 +8,4 @@ numpy==2.5.5
 # The real embedding model. Its engine (onnxruntime) has no Python 3.15 build yet, so on 3.15
 # it's skipped and the word-matching fallback is used. Docker and Python 3.12 get it.
 fastembed==0.9.1; python_version < "3.15"
+httpx==0.28.1
