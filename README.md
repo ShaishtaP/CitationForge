@@ -2,15 +2,18 @@
 
 A document assistant that answers with evidence and abstains when support is missing.
 
-> Status: React + Express skeleton with MongoDB, plus a Python service that parses PDFs into page-aware chunks. Retrieval, citations and evaluation come next.
+> Status: upload PDFs in the browser (React → Express → Python), which splits them into page-aware chunks saved in MongoDB. Retrieval, citations and evaluation come next.
 
 ## Project structure
 
 ```
 CitationForge/
 ├── client/               React app (Vite)
-│   ├── src/App.jsx       Main page
+│   ├── src/App.jsx       Main page (server status, upload form, documents list)
+│   ├── src/components/   UploadForm.jsx, DocumentList.jsx
 │   ├── src/api.js        All calls to the backend
+│   ├── src/utils.js      Small helpers (PDF check, file sizes)
+│   ├── test/             node:test tests (npm test)
 │   └── vite.config.js    Dev proxy: /api -> http://localhost:5000
 ├── server/               Express API
 │   ├── src/index.js      Server entry point (starts the app)
@@ -52,7 +55,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. You should see "Server online".
+Open http://localhost:5173. You should see "Server online", an upload form and the documents list (uploading needs MongoDB and the Python service).
 
 **3. Python retrieval service** (terminal 3, needed for uploads):
 
@@ -77,7 +80,7 @@ Run the tests:
 
 ```bash
 pytest                 # in retrieval/
-npm test               # in server/
+npm test               # in server/ and in client/
 ```
 
 Upload a PDF through Express (needs MongoDB and the Python service running):

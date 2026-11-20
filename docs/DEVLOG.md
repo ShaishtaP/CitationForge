@@ -96,3 +96,39 @@ curl http://localhost:5000/api/documents
 ```
 
 **Waiting on you:** Day 1 (Atlas), then put the same `MONGODB_URI` in `retrieval/.env` too. Day 3 is `[~]` until an upload saves chunks to Atlas.
+
+## Day 4: React upload page and documents list (2026-11-20)
+
+Built by the 9 PM scheduled run.
+
+**What I built**
+
+- An **Upload a PDF** card: choose a file, optionally type a title, click Upload. While Python reads the PDF the button says "Reading the PDF…"; then you see "ready: N pages, M chunks", "was already uploaded", or the server's error message in red.
+- A **Documents** card listing every upload, newest first, with file name, size, page and chunk counts, the upload time, and a coloured badge: green `ready`, amber `processing`, red `failed` (with the reason underneath).
+- Both cards appear once the server is online. After each upload the list refreshes by itself.
+
+**Why it works this way (plain words)**
+
+- *The list lives in `App.jsx`, not inside `DocumentList`.* The upload form and the list both need the same data. Keeping it in their shared parent means the form can say "refresh" after an upload, and the list just shows what it's given. This is called "lifting state up" and is a very common React pattern.
+- *Error messages come from the server.* `api.js` reads the `{ "error": "..." }` the server sends back, so you see "Database not connected. Set MONGODB_URI in server/.env." instead of a bare "503". The message tells you what to fix.
+- *Check early, check again later.* The browser checks the file is a PDF under 20 MB before sending (`utils.js`), so a too-big file is refused instantly. Express still checks the real bytes (`%PDF`), because a browser check can be skipped by anyone.
+- *No `Content-Type` header on the upload.* With `FormData`, the browser writes that header itself, including a "boundary" that separates the file from the title. Setting it by hand breaks the upload.
+- *Pure helpers in their own file.* `utils.js` has no React in it, so plain Node can test it (`npm test`) with nothing new to install.
+
+**Files changed:** `client/src/App.jsx`, `client/src/api.js` (`listDocuments`, `uploadDocument`, readable errors), `client/src/components/UploadForm.jsx` (new), `client/src/components/DocumentList.jsx` (new), `client/src/utils.js` (new), `client/test/utils.test.js` (new), `client/src/App.css`, `client/package.json` (`npm test`), `README.md`, `docs/ROADMAP.md`.
+
+**Tests:** 6 new client tests (PDF check, size limit, size formatting), all passing. Server: 13 passing. Lint is clean and `npm run build` succeeds.
+
+**Not checked tonight:** I couldn't start the dev servers to look at the page in a browser, because starting them needs your approval and you weren't here. So the page itself hasn't been seen running yet; the "Waiting on you" step below covers it.
+
+**How to try it**
+
+```bash
+cd retrieval && .venv\Scripts\python -m uvicorn app.main:app --port 8000
+cd server && npm run dev
+cd client && npm run dev
+```
+
+Open http://localhost:5173 and upload `retrieval/data/manuals/nist_cybersecurity_framework_2.0.pdf`. Run the client tests with `cd client && npm test`.
+
+**Waiting on you:** Day 1 (Atlas). Without it the list shows "Database not connected" and uploads are refused with the same message, which is the expected behaviour. Day 4 is `[~]` until an upload works in the browser.
