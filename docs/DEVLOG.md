@@ -158,3 +158,40 @@ Built in a live session (you asked to build Days 5–12 in one go; the 9 PM task
 **Tests:** 8 new, 35 in total, all passing (`cd retrieval && .venv\Scripts\python -m pytest`).
 
 **Waiting on you:** install Python 3.12 (steps in the ROADMAP list). Atlas (Day 1) for vectors to be saved for good.
+
+## Day 6: `/search` returns the best chunks with their pages (2026-11-20)
+
+**What I built**
+
+- `retrieval/app/search.py`: embeds the question, scores it against every chunk in one NumPy step, and returns the top `k` (default 5) with `score`, `doc_id`, `page_start`, `page_end` and the text.
+- `POST /search` with JSON `{"query": "...", "k": 5, "doc_ids": [...optional], "config_id": "paragraph-s200"}`.
+
+**Why (plain words)**
+
+- With a few thousand chunks, comparing the question with *every* chunk takes well under a millisecond, so we don't need a separate vector database (another account, another limit). Measured: about 0.2 ms over both manuals (704 chunks).
+- Loading vectors from MongoDB is the slow part, so they're kept in memory. Each store has a `version` that goes up on every save; when it changes, search reloads. New uploads are searchable straight away.
+- `doc_ids` lets the chat later search only the documents you pick.
+
+**Tried on the real manuals** (in memory, with the word-matching stand-in, because Python 3.12 isn't installed yet):
+
+| Question | Top result | Right? |
+|---|---|---|
+| What are the six Functions of the Cybersecurity Framework? | NIST p.8–9 (the GOVERN, IDENTIFY… list) | yes |
+| What happens at a Preliminary Design Review (PDR)? | NASA p.171 ("PDR occurs near the completion of…") | yes |
+| What is the purpose of the GOVERN function? | NASA p.245 | **no**: the stand-in matches words, and "function"/"purpose" appear everywhere |
+| How do I bake sourdough bread? | NASA p.28, score 0.21 | should score low; it slips above the stand-in's 0.15 line |
+
+So the plumbing works; quality needs the real model, which matches *meaning*. That's the main reason to install Python 3.12.
+
+**Files changed:** `retrieval/app/search.py` (new), `retrieval/app/main.py`, `retrieval/tests/test_search.py` (new).
+
+**Tests:** 8 new (right page for each of three topics, ordering and `k`, document filter, new uploads searchable at once, empty store, bad input). 43 in total, all passing.
+
+**How to try it** (no database needed, chunks live in memory until restart):
+
+```bash
+cd retrieval
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+```
+
+Open http://localhost:8000/docs → `POST /ingest` → upload a manual → then `POST /search` with a question.

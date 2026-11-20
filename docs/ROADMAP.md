@@ -27,7 +27,7 @@ Things only you can do: creating accounts, passwords, API keys, downloads. The d
 - [~] **Day 3 (Thu 19 Nov):** Express Document model and upload route that forwards PDFs to Python `/ingest`. *Done when:* uploading through Express saves chunks to Atlas. *(Code and tests done 18 Nov; the Atlas check waits on Day 1.)*
 - [~] **Day 4 (Fri 20 Nov):** React upload page and documents list. *Done when:* you can upload a PDF in the browser. *(Code and tests done 20 Nov; a real upload needs Atlas from Day 1.)*
 - [~] **Day 5 (Sat 21 Nov):** Python: embed every chunk with a free local model and store vectors in MongoDB. *Done when:* chunks in the database have vectors. *(Code and tests done 20 Nov; the real model needs Python 3.12, saving needs Atlas.)*
-- [ ] **Day 6 (Sun 22 Nov):** Python `/search` endpoint returning the top 5 chunks with pages. *Done when:* a question returns the right pages.
+- [~] **Day 6 (Sun 22 Nov):** Python `/search` endpoint returning the top 5 chunks with pages. *Done when:* a question returns the right pages. *(Works on both manuals with the word-matching stand-in; confirm with the real model after Python 3.12.)*
 - [ ] **Day 7 (Mon 23 Nov):** Catch-up and review the week's code.
 
 ## Week 2: Answers with citations, plus abstention
