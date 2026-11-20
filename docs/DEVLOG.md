@@ -132,3 +132,29 @@ cd client && npm run dev
 Open http://localhost:5173 and upload `retrieval/data/manuals/nist_cybersecurity_framework_2.0.pdf`. Run the client tests with `cd client && npm test`.
 
 **Waiting on you:** Day 1 (Atlas). Without it the list shows "Database not connected" and uploads are refused with the same message, which is the expected behaviour. Day 4 is `[~]` until an upload works in the browser.
+
+## Day 5: embeddings for every chunk (2026-11-20)
+
+Built in a live session (you asked to build Days 5–12 in one go; the 9 PM task is paused meanwhile).
+
+**What I built**
+
+- `retrieval/app/embeddings.py`: turns text into a vector (a list of numbers). Two versions with the same methods:
+  - **FastEmbedder**: the real model, `BAAI/bge-small-en-v1.5` via fastembed. Free, runs on the CPU, no API key. It downloads itself (~130 MB) the first time.
+  - **HashEmbedder**: a simple stand-in that only matches shared words. Used by tests, and automatically when fastembed isn't installed.
+- `/ingest` now embeds every chunk and stores the vector on the chunk (`embedding`, plus `embedding_model` so we never compare vectors from two different models).
+- `retrieval/app/storage.py`: a **MongoStore** (real) and a **MemoryStore** (used when `MONGODB_URI` is empty). With the memory store you can upload and search without Atlas; it just forgets everything on restart.
+- `POST /reembed`: re-embeds chunks made with an older model. Use it once after switching to the real model.
+- `/health` now says which embedder is active.
+
+**Why (plain words)**
+
+- A *vector* places a piece of text as a point in "meaning space": texts about the same thing end up close together. Searching = finding the chunks closest to the question. We embed chunks once at upload, so a search only has to embed the question.
+- Vectors are normalised to length 1, so comparing two is a single multiplication (cosine similarity: 1 = same meaning, ~0 = unrelated).
+- **Why a stand-in:** your Python is 3.15, and the real model's engine (onnxruntime) has no 3.15 version yet (checked with pip). Everything else works on 3.15, so I built the code to swap models, and the real one turns on with Python 3.12. I also checked that the exact versions in `requirements.txt` install on Python 3.12 (as Docker will use).
+
+**Files changed:** `retrieval/app/embeddings.py` (new), `retrieval/app/storage.py` (rewritten), `retrieval/app/main.py`, `retrieval/requirements.txt` (numpy, fastembed for Python < 3.15), `retrieval/.env.example` (`EMBEDDER`), `retrieval/tests/conftest.py`, `retrieval/tests/test_embeddings.py` (new).
+
+**Tests:** 8 new, 35 in total, all passing (`cd retrieval && .venv\Scripts\python -m pytest`).
+
+**Waiting on you:** install Python 3.12 (steps in the ROADMAP list). Atlas (Day 1) for vectors to be saved for good.
