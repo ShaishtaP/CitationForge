@@ -5,15 +5,18 @@ Docs:         http://localhost:8000/docs
 """
 
 import hashlib
+import time
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, Field
 
 load_dotenv()
 
 from .chunking import STRATEGIES, chunk_document, config_id  # noqa: E402
 from .embeddings import get_embedder  # noqa: E402
 from .parsing import parse_pdf  # noqa: E402
+from .search import DEFAULT_CONFIG, search  # noqa: E402
 from .storage import db_status, get_store  # noqa: E402
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB keeps the free tier healthy
@@ -96,3 +99,23 @@ def reembed():
         batch = rows[i : i + 64]
         store.set_embeddings(batch, embedder.embed_documents([r["text"] for r in batch]), embedder.name)
     return {"embedding_model": embedder.name, "reembedded": len(rows)}
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=1000)
+    k: int = Field(5, ge=1, le=20, description="How many chunks to return")
+    doc_ids: list[str] | None = Field(None, description="Only search these documents (default: all)")
+    config_id: str = Field(DEFAULT_CONFIG, description="Which chunking setup to search")
+
+
+@app.post("/search")
+def search_chunks(req: SearchRequest):
+    started = time.perf_counter()
+    hits = search(req.query, req.k, req.config_id, req.doc_ids)
+    return {
+        "query": req.query,
+        "config_id": req.config_id,
+        "embedding_model": get_embedder().name,
+        "hits": hits,
+        "took_ms": round((time.perf_counter() - started) * 1000, 1),
+    }
