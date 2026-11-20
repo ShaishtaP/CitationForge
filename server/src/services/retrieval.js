@@ -33,3 +33,34 @@ export async function ingestPdf(buffer, filename, docId) {
   }
   return body;
 }
+
+// An error that remembers which HTTP status to pass on to the browser.
+export class RetrievalError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// Asks Python's /answer: search, LLM, abstention gates. Returns Python's JSON reply.
+export async function askQuestion(question, docIds) {
+  let res;
+  try {
+    res = await fetch(`${retrievalUrl()}/answer`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, doc_ids: docIds?.length ? docIds : null }),
+      signal: AbortSignal.timeout(90_000), // the LLM can be slow on a free tier
+    });
+  } catch (err) {
+    throw new RetrievalError(`Retrieval service unreachable at ${retrievalUrl()} (${err.message})`, 502);
+  }
+
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // Keep Python's status: 503 = "add your API key" (fixable), 502 = the LLM failed.
+    const detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail ?? "unknown");
+    throw new RetrievalError(detail, res.status === 503 ? 503 : 502);
+  }
+  return body;
+}

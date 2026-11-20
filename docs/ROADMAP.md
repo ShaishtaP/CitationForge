@@ -35,7 +35,7 @@ Things only you can do: creating accounts, passwords, API keys, downloads. The d
 
 - [~] **Day 8 (Tue 24 Nov):** Groq account (free); `/answer` endpoint using numbered passages and `[n]` citations. *Done when:* the command line gives cited answers. *(Code and tests done 20 Nov; needs your free Groq key.)*
 - [~] **Day 9 (Wed 25 Nov):** Abstention gates 1 and 2 (score threshold, "insufficient evidence"). *Done when:* off-topic questions get refused. *(Gate 1 already refuses off-topic questions on the NIST manual; gate 2 needs the Groq key.)*
-- [ ] **Day 10 (Thu 26 Nov):** Express `/api/ask` and chat history in MongoDB. *Done when:* you can ask through Express.
+- [~] **Day 10 (Thu 26 Nov):** Express `/api/ask` and chat history in MongoDB. *Done when:* you can ask through Express. *(Asking through Express works now (refusals checked live); cited answers need the Groq key, history needs Atlas.)*
 - [ ] **Day 11 (Fri 27 Nov):** React chat UI with citation cards (page and snippet). *Done when:* you can ask in the browser and see citations.
 - [ ] **Day 12 (Sat 28 Nov):** Retrieved-context panel and abstention message in the UI. *Done when:* you can see why it answered.
 - [ ] **Day 13 (Sun 29 Nov):** Deploy Python to Hugging Face Spaces (Docker, Python 3.12). *Done when:* the full app works on the live link.

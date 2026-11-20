@@ -5,8 +5,9 @@ import cors from "cors";
 import multer from "multer";
 import healthRouter from "./routes/health.js";
 import documentsRouter from "./routes/documents.js";
+import askRouter from "./routes/ask.js";
 
-export function createApp({ documents = documentsRouter } = {}) {
+export function createApp({ documents = documentsRouter, ask = askRouter } = {}) {
   const app = express();
 
   // Only allow requests from our own frontend (e.g. http://localhost:5173 in dev).
@@ -22,6 +23,7 @@ export function createApp({ documents = documentsRouter } = {}) {
   // Every API route lives under /api.
   app.use("/api/health", healthRouter);
   app.use("/api/documents", documents);
+  app.use("/api/ask", ask);
 
   // Anything else under /api that we don't handle.
   app.use("/api", (req, res) => {

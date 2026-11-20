@@ -48,3 +48,22 @@ test("explains when Python is not running", async () => {
   process.env.RETRIEVAL_URL = "http://localhost:1"; // nothing listens on port 1
   await assert.rejects(ingestPdf(Buffer.from("%PDF"), "a.pdf", "x"), /unreachable at http:\/\/localhost:1/);
 });
+
+test("askQuestion posts JSON to /answer and keeps a 503 from Python", async () => {
+  const { askQuestion } = await import("../src/services/retrieval.js");
+  const ok = await fakePython(200, { answer: "x [1]" });
+  try {
+    assert.equal((await askQuestion("q?", ["d1"])).answer, "x [1]");
+    assert.equal(ok.received[0].url, "/answer");
+    assert.deepEqual(JSON.parse(ok.received[0].body), { question: "q?", doc_ids: ["d1"] });
+  } finally {
+    ok.server.close();
+  }
+
+  const noKey = await fakePython(503, { detail: "GROQ_API_KEY is not set" });
+  try {
+    await assert.rejects(askQuestion("q?"), (err) => err.status === 503 && /GROQ_API_KEY/.test(err.message));
+  } finally {
+    noKey.server.close();
+  }
+});

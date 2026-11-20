@@ -239,3 +239,26 @@ Built together because the gates live inside the answer pipeline.
 **Tests:** 16 new, 59 in total, all passing. A fake LLM covers each path (answer, each abstain reason, missing key 503, bad output 502); Groq and Gemini requests are checked with the network faked, including that the Gemini key goes in a header, not the URL.
 
 **Waiting on you:** a free Groq API key in `retrieval/.env` (steps in the ROADMAP list).
+
+## Day 10: Express `/api/ask` and chat history (2026-11-20)
+
+**What I built**
+
+- `POST /api/ask` with `{ "question": "...", "docIds": [...optional], "conversationId": "...optional" }`. Express checks the question, asks Python's `/answer`, adds document **titles** to citations (Python only knows ids), saves the exchange as a `ChatMessage`, and returns it in camelCase (`pageStart`, `abstainReason`, `latencyMs`...).
+- `GET /api/ask?conversationId=...`: that chat's messages, oldest first.
+- `server/src/models/ChatMessage.js`: question, answer, abstained + reason, citations, the passages the LLM saw, scores, model, tokens and timings. That's also raw material for the evaluation screen later.
+
+**Why (plain words)**
+
+- *Asking works without a database.* Only the history and titles need MongoDB, so you can try answers as soon as you have a Groq key, even before Atlas. The reply says `"saved": false` in that case.
+- *conversationId* groups messages into one chat. The first question gets a new random id; the browser sends it back with the next question.
+- *Errors keep their meaning.* A missing key comes back as 503 with Python's message ("GROQ_API_KEY is not set…"), so the chat can show exactly what to fix.
+
+**Checked live** (real Express → real Python, NIST manual in Python's memory store):
+- "Who won the 2022 football world cup?" → refused (`low_retrieval_score`, top score 0.075), with 5 passages attached for the "why" panel.
+- "What are the six Functions…?" → `503 GROQ_API_KEY is not set in retrieval/.env`.
+- An empty question → `400 Type a question first.`
+
+**Files changed:** `server/src/models/ChatMessage.js`, `server/src/routes/ask.js` (new), `server/src/services/retrieval.js` (`askQuestion`, `RetrievalError`), `server/src/app.js`, `server/test/ask.test.js` (new), `server/test/retrieval.test.js`.
+
+**Tests:** 7 new, 20 server tests in total, all passing.
