@@ -297,7 +297,27 @@ Built together because the gates live inside the answer pipeline.
 Days 2–12 are built. Most are `[~]` because three things only you can do are still open:
 
 1. **MongoDB Atlas** (Day 1): saves documents, chunks and chat history for good.
-2. **Python 3.12** (Day 5): turns on the real embedding model. Search gets much better at matching meaning.
+2. ~~**Python 3.12** (Day 5)~~: done, see below.
 3. **Groq API key** (Day 8): real AI answers.
 
 With just the Groq key you can already try real answers: start Python, upload a manual at http://localhost:8000/docs (`/ingest`, it stays in memory), then ask in the browser. The 9 PM task is paused while we build live; it can be turned back on any time.
+
+## Day 5 follow-up: the real embedding model is live (2026-11-20)
+
+**What changed:** Python 3.12.10 is installed next to 3.15, and `retrieval\.venv` was rebuilt with it (`py -3.12 -m venv .venv`). Now fastembed and its engine onnxruntime install, so the app uses `BAAI/bge-small-en-v1.5` automatically. The model (about 130 MB) downloaded once and is cached. No code changed, and all 59 Python tests still pass.
+
+**Why it matters:** the word-matching stand-in only counts shared words. The real model compares *meaning*. Same 10 questions, both manuals, top result:
+
+| Question | Stand-in (`hash-512`) | Real model (`bge-small`) |
+|---|---|---|
+| What is the purpose of the GOVERN function? | ❌ NASA p245 (0.25) | ✅ NIST p9 (0.74) |
+| Six Functions of the Cybersecurity Framework? | ✅ NIST p8 (0.30) | ✅ NIST p8 (0.77) |
+| What is an organizational profile? | ✅ NIST p12 (0.37) | ✅ NIST p12 (0.79) |
+| What happens at a Preliminary Design Review? | ✅ NASA p171 (0.29) | ✅ NASA p90 (0.72) |
+| How are technical risks managed? | ✅ NASA p139 (0.37) | ✅ NASA p151 (0.82) |
+| Verification versus validation? | ✅ NASA p98 (0.30) | ✅ NASA p98 (0.82) |
+| 4 off-topic (football, cake, car tyre, France) | best 0.22, below 0.24 | best 0.53, below 0.6 |
+
+With the real model, the gap between "related" (0.72 and up) and "unrelated" (0.53 and below) is wide, so the 0.6 refuse line has room on both sides. The stand-in's gap was 0.22 vs 0.25. The real threshold gets tuned properly on the dev set (Day 24).
+
+**Cost:** embedding the whole NASA manual (650+ chunks) now takes about a minute on this laptop's CPU instead of a fraction of a second. That happens once per upload, and well within the 180-second upload timeout. A question is a single short embedding, so asking stays fast.

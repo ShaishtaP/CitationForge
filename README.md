@@ -65,7 +65,7 @@ Open http://localhost:5173. You should see "Server online", an upload form and t
 
 ```bash
 cd retrieval
-python -m venv .venv
+py -3.12 -m venv .venv         # macOS/Linux: python3.12 -m venv .venv
 .venv/Scripts/activate        # macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env
@@ -112,7 +112,7 @@ curl -X POST http://localhost:8000/search -H "Content-Type: application/json" \
   -d '{"query": "What happens at a Preliminary Design Review?", "k": 5}'
 ```
 
-The real model needs Python 3.12 (its engine has no Python 3.15 build yet). Without it, a word-matching fallback keeps everything running, with weaker results. After switching models, `POST /reembed` updates stored vectors.
+The real model needs Python 3.12 (its engine, onnxruntime, has no Python 3.15 build yet), so create `.venv` with `py -3.12 -m venv .venv`. Without it, a word-matching fallback keeps everything running, with weaker results. After switching models, `POST /reembed` updates stored vectors.
 
 ## Answers with citations, or abstention
 
