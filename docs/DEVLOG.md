@@ -204,3 +204,38 @@ Open http://localhost:8000/docs → `POST /ingest` → upload a manual → then 
 - **README:** added the new Python files and a "Search" section.
 
 Still waiting on you: Atlas (Day 1) and Python 3.12 (Day 5). Days 3–6 are `[~]` until then.
+
+## Days 8–9: cited answers and abstention gates 1–2 (2026-11-20)
+
+Built together because the gates live inside the answer pipeline.
+
+**What I built**
+
+- `retrieval/app/llm.py`: calls a free hosted LLM over plain HTTP. `LLM_PROVIDER=groq` (default, model `openai/gpt-oss-20b`) or `gemini` (model `gemini-3.8-flash`). Keys come only from `retrieval/.env`.
+- `retrieval/app/answer.py` and `POST /answer` with `{"question": "...", "k": 5, "doc_ids": [...optional]}`. Steps:
+  1. **Search** for the top 5 chunks.
+  2. **Gate 1**: if the best chunk scores below `min_score`, abstain *without calling the LLM*.
+  3. **Ask the LLM** with passages numbered `[1]`–`[5]` (with their pages). It must use only those passages, cite every sentence, and reply in JSON: `{"answer", "citations", "insufficient_evidence"}`.
+  4. **Gate 2**: if the LLM says `insufficient_evidence`, abstain.
+  5. **Citation clean-up**: citations to passages that don't exist (e.g. `[9]` when there were 5) are removed; if none are left, abstain.
+- The reply includes everything the UI and evaluation need: `answer`, `abstained` + `abstain_reason`, `citations` (number, pages, snippet, score), all `passages` the LLM saw, `top_score` vs `min_score`, tokens used, and timings (retrieval, LLM, total).
+- `/health` now shows which LLM is configured.
+
+**Why (plain words)**
+
+- *Numbered passages* make citing easy and checkable: `[2]` means "passage 2", and we know passage 2's pages.
+- *Gate 1 before the LLM* saves your free-tier tokens: if nothing in the documents is even close, there's nothing to ask about.
+- *JSON output* means we read the answer and the "not enough evidence" flag reliably, instead of guessing from free text.
+- *temperature 0* makes the same question give (nearly) the same answer, which matters for evaluation.
+- *Model names are settings:* while building this I checked Groq's docs and found its Llama 3 models were retired in August 2026. With names in `.env`, the next retirement is a one-line change.
+
+**Tried on the NIST manual** (word-matching stand-in, no key yet):
+- "Who won the 2022 football world cup?" → abstained at gate 1 (top score 0.075 < 0.15). No LLM call.
+- "How do I bake sourdough bread?" → abstained at gate 1 (0.127 < 0.15).
+- "What are the six Functions…?" → `503 GROQ_API_KEY is not set in retrieval/.env` (clear message; works once the key is added).
+
+**Files changed:** `retrieval/app/llm.py`, `retrieval/app/answer.py` (new), `retrieval/app/main.py`, `retrieval/requirements.txt` (httpx moved from dev to main), `retrieval/requirements-dev.txt`, `retrieval/.env.example` (LLM settings), `retrieval/tests/test_answer.py`, `retrieval/tests/test_llm.py` (new).
+
+**Tests:** 16 new, 59 in total, all passing. A fake LLM covers each path (answer, each abstain reason, missing key 503, bad output 502); Groq and Gemini requests are checked with the network faked, including that the Gemini key goes in a header, not the URL.
+
+**Waiting on you:** a free Groq API key in `retrieval/.env` (steps in the ROADMAP list).
