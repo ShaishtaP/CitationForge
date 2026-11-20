@@ -27,8 +27,10 @@ CitationForge/
 │   ├── app/parsing.py    PDF -> text that remembers page numbers
 │   ├── app/cleanup.py    Strips repeated page headers/footers
 │   ├── app/chunking.py   Chunking strategies (fixed, paragraph)
-│   ├── app/storage.py    Saves chunks to MongoDB
-│   ├── app/main.py       API: /health, /ingest
+│   ├── app/embeddings.py Text -> vectors (bge-small-en-v1.5, or a word-matching fallback)
+│   ├── app/storage.py    Keeps chunks + vectors (MongoDB, or memory without a database)
+│   ├── app/search.py     Finds the best chunks for a question (cosine similarity, NumPy)
+│   ├── app/main.py       API: /health, /ingest, /search, /reembed
 │   ├── cli.py            Try chunking a PDF from the terminal
 │   └── tests/            pytest tests
 └── docs/DEPLOY.md        Free deployment guide
@@ -98,6 +100,17 @@ Before chunking, running headers and footers (lines that repeat in the top/botto
 | ----------- | ------------------------------------------------------------------- | ----------------- |
 | `fixed`     | Windows of `size` words; neighbours share `overlap` words           | `fixed-s200-o40`  |
 | `paragraph` | Whole paragraphs packed up to `size` words; long ones are split     | `paragraph-s200`  |
+
+## Search
+
+Every chunk is turned into a vector when it's uploaded, using the free local model `BAAI/bge-small-en-v1.5` ([fastembed](https://github.com/qdrant/fastembed), CPU only, no API key). A question is embedded the same way, and `/search` returns the chunks whose vectors point in the most similar direction (cosine similarity), with their pages. Vectors are stored on the chunk documents in MongoDB and searched in memory with NumPy, so no vector database is needed.
+
+```bash
+curl -X POST http://localhost:8000/search -H "Content-Type: application/json" \
+  -d '{"query": "What happens at a Preliminary Design Review?", "k": 5}'
+```
+
+The real model needs Python 3.12 (its engine has no Python 3.15 build yet). Without it, a word-matching fallback keeps everything running, with weaker results. After switching models, `POST /reembed` updates stored vectors.
 
 ## Free hosting plan
 

@@ -195,3 +195,12 @@ cd retrieval
 ```
 
 Open http://localhost:8000/docs → `POST /ingest` → upload a manual → then `POST /search` with a question.
+
+## Day 7: catch-up and review (2026-11-20)
+
+- **All checks green:** server 13 tests, client 6 tests + lint + production build, retrieval 43 tests.
+- **Reviewed the week's code** (Days 3–6) for how the pieces fit: Express uploads use the default chunking (`paragraph-s200`), which is also what `/search` searches by default; Express only calls an upload "ready" when Python saved the chunks in MongoDB (in-memory chunks would vanish on restart).
+- **Good to know:** on Python 3.12 the first `/health` call loads the real model (a few seconds, plus a one-time ~130 MB download). Later calls are instant.
+- **README:** added the new Python files and a "Search" section.
+
+Still waiting on you: Atlas (Day 1) and Python 3.12 (Day 5). Days 3–6 are `[~]` until then.
