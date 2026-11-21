@@ -11,7 +11,7 @@ async function fakePython(status, reply) {
     let body = "";
     req.on("data", (chunk) => (body += chunk));
     req.on("end", () => {
-      received.push({ url: req.url, type: req.headers["content-type"], body });
+      received.push({ url: req.url, type: req.headers["content-type"], apiKey: req.headers["x-api-key"], body });
       res.writeHead(status, { "content-type": "application/json" });
       res.end(JSON.stringify(reply));
     });
@@ -65,5 +65,21 @@ test("askQuestion posts JSON to /answer and keeps a 503 from Python", async () =
     await assert.rejects(askQuestion("q?"), (err) => err.status === 503 && /GROQ_API_KEY/.test(err.message));
   } finally {
     noKey.server.close();
+  }
+});
+
+test("sends RETRIEVAL_API_KEY as X-API-Key, and no header when it's unset", async () => {
+  const { askQuestion } = await import("../src/services/retrieval.js");
+  const { server, received } = await fakePython(200, { answer: "x [1]", page_count: 1 });
+  try {
+    process.env.RETRIEVAL_API_KEY = "s3cret";
+    await askQuestion("q?");
+    await ingestPdf(Buffer.from("%PDF"), "a.pdf", "x");
+    delete process.env.RETRIEVAL_API_KEY;
+    await askQuestion("q?");
+    assert.deepEqual(received.map((r) => r.apiKey), ["s3cret", "s3cret", undefined]);
+  } finally {
+    delete process.env.RETRIEVAL_API_KEY;
+    server.close();
   }
 });

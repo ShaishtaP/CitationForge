@@ -37,3 +37,18 @@ def test_ingest_rejects_bad_input(three_page_pdf):
 
     assert bad_strategy.status_code == 400
     assert not_a_pdf.status_code == 400
+
+
+def test_api_key_is_required_when_set(monkeypatch):
+    monkeypatch.setenv("RETRIEVAL_API_KEY", "s3cret")
+    payload = {"query": "boil water"}
+
+    assert client.post("/search", json=payload).status_code == 401  # no key
+    assert client.post("/search", json=payload, headers={"X-API-Key": "wrong"}).status_code == 401
+    assert client.post("/search", json=payload, headers={"X-API-Key": "s3cret"}).status_code == 200
+    assert client.get("/health").status_code == 200  # health stays open for uptime checks
+
+
+def test_no_api_key_needed_when_unset(monkeypatch):
+    monkeypatch.delenv("RETRIEVAL_API_KEY", raising=False)
+    assert client.post("/search", json={"query": "boil water"}).status_code == 200

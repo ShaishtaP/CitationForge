@@ -5,10 +5,12 @@ Docs:         http://localhost:8000/docs
 """
 
 import hashlib
+import os
+import secrets
 import time
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 load_dotenv()
@@ -26,6 +28,19 @@ MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB keeps the free tier healthy
 app = FastAPI(title="CitationForge retrieval service")
 
 
+def require_api_key(x_api_key: str | None = Header(None)):
+    """When RETRIEVAL_API_KEY is set (on the public Hugging Face Space), only callers that send it in
+    the X-API-Key header (our Express server) may use the service. Otherwise strangers could spend
+    the free Groq quota or fill the database. Locally it's usually unset, so nothing is checked."""
+    expected = os.getenv("RETRIEVAL_API_KEY")
+    # compare_digest takes the same time whatever the input, so the key can't be guessed by timing.
+    if expected and not secrets.compare_digest(x_api_key or "", expected):
+        raise HTTPException(401, "Missing or wrong X-API-Key header")
+
+
+protected = [Depends(require_api_key)]  # every route except /health
+
+
 @app.get("/health")
 def health():
     return {
@@ -37,7 +52,7 @@ def health():
     }
 
 
-@app.post("/ingest")
+@app.post("/ingest", dependencies=protected)
 async def ingest(
     file: UploadFile = File(..., description="A PDF file"),
     strategy: str = Form("paragraph"),
@@ -90,7 +105,7 @@ async def ingest(
     }
 
 
-@app.post("/reembed")
+@app.post("/reembed", dependencies=protected)
 def reembed():
     """Re-embed chunks made with a different model, e.g. after switching to Python 3.12 and
     the real model. Without this, search would skip them (vectors from different models
@@ -111,7 +126,7 @@ class SearchRequest(BaseModel):
     config_id: str = Field(DEFAULT_CONFIG, description="Which chunking setup to search")
 
 
-@app.post("/search")
+@app.post("/search", dependencies=protected)
 def search_chunks(req: SearchRequest):
     started = time.perf_counter()
     hits = search(req.query, req.k, req.config_id, req.doc_ids)
@@ -132,7 +147,7 @@ class AnswerRequest(BaseModel):
     min_score: float | None = Field(None, description="Gate 1 threshold (default: ABSTAIN_MIN_SCORE or the embedder's)")
 
 
-@app.post("/answer")
+@app.post("/answer", dependencies=protected)
 def answer(req: AnswerRequest):
     try:
         return answer_question(req.question, req.k, req.doc_ids, req.config_id, req.min_score)

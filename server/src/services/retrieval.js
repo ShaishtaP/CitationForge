@@ -6,6 +6,13 @@ function retrievalUrl() {
   return (process.env.RETRIEVAL_URL || "http://localhost:8000").replace(/\/+$/, "");
 }
 
+// The deployed Python service is public, so it only answers callers that know RETRIEVAL_API_KEY.
+// Locally the key is usually empty and no header is sent.
+function authHeaders() {
+  const key = process.env.RETRIEVAL_API_KEY;
+  return key ? { "X-API-Key": key } : {};
+}
+
 // Sends a PDF to Python's /ingest, which parses it, splits it into chunks and saves them.
 // Returns Python's JSON reply ({ page_count, chunk_count, saved, ... }).
 export async function ingestPdf(buffer, filename, docId) {
@@ -18,6 +25,7 @@ export async function ingestPdf(buffer, filename, docId) {
   try {
     res = await fetch(`${retrievalUrl()}/ingest`, {
       method: "POST",
+      headers: authHeaders(),
       body: form,
       // Big manuals take a while, and free hosts may need to wake up first.
       signal: AbortSignal.timeout(180_000),
@@ -48,7 +56,7 @@ export async function askQuestion(question, docIds) {
   try {
     res = await fetch(`${retrievalUrl()}/answer`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...authHeaders() },
       body: JSON.stringify({ question, doc_ids: docIds?.length ? docIds : null }),
       signal: AbortSignal.timeout(90_000), // the LLM can be slow on a free tier
     });
