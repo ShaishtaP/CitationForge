@@ -337,3 +337,16 @@ With the real model, the gap between "related" (0.72 and up) and "unrelated" (0.
 **Bug found and fixed:** the first real question was refused with "no valid citations", even though Groq's answer was right. The model put its sources only in the JSON `"citations": [1, 3, 5]` list and left the `[n]` markers out of the sentence, and the code only looked for markers in the text. Now, when the text has no markers, that list is used instead, keeping only numbers that point to real passages, and the markers are added after the answer. An answer with no real sources at all is still refused. Two new tests cover this (61 Python tests now).
 
 **Worth noting for Gate 3 (Day 19):** an answer can cite one passage while also using details from the others. Checking that each citation really supports its sentence is exactly what Gate 3 is for.
+
+## Day 13: the Python service is ready for Hugging Face Spaces (2026-11-22)
+
+**What was built**
+- **`retrieval/Dockerfile`:** a recipe Hugging Face follows to build a small Linux box with Python 3.12, our packages and our code, started on port 7860. The embedding model is downloaded *while building*, so a Space that has just woken up doesn't make the first question wait for a 130 MB download. It runs as user 1000, which is what Spaces expects.
+- **`retrieval/.dockerignore`:** keeps `.env` (secrets), `.venv` and the PDFs out of the image.
+- **`retrieval/README.md`:** the front matter block at the top (`sdk: docker`, `app_port: 7860`) is how Spaces knows what to run. It also documents the endpoints.
+- **A shared password between Express and Python (`RETRIEVAL_API_KEY`):** a free Space is public, so without this anyone could call `/answer` and use up the Groq allowance, or `/ingest` and fill the 512 MB database. When the key is set, Python refuses requests without the right `X-API-Key` header (401), and Express sends it with every call. `/health` stays open. Locally the key is empty, so nothing changes. 4 new tests (Python 63, server 21).
+- **[DEPLOY.md](DEPLOY.md) step 5:** creating the Space, its three secrets, sending only the `retrieval/` folder to it with `git subtree push`, and pointing Render at it.
+
+**Why `git subtree push`:** a Space is its own little git repository, and it only needs the Python folder. `subtree push` sends just `retrieval/` (with its history) to the Space, while GitHub keeps the whole project.
+
+**What's left (you):** Render and Vercel (DEPLOY.md steps 2–4), then the Space (step 5). After that, the live link works from start to finish and Day 13 is done.

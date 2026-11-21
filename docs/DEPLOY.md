@@ -2,7 +2,7 @@
 
 Every service below has a free tier that needs **no credit card**. If a signup ever asks for one, stop and use a different option.
 
-Do the steps in order: the database first, then the API, then the website, then connect them.
+Do the steps in order: the database first, then the API, then the website, then connect them, then the Python service.
 
 ## 1. MongoDB Atlas (database)
 
@@ -57,4 +57,57 @@ Do the steps in order: the database first, then the API, then the website, then 
 - **Auto-deploy**: every `git push` to `main` redeploys both Render and Vercel.
 - **Sleeping server**: Render's free tier sleeps after about 15 minutes without visitors. The first visit afterwards takes up to a minute, and the page shows "Waking up the free server…".
 - **`VITE_` variables are baked in at build time.** If you change `VITE_API_URL` in Vercel, redeploy the site.
-- **Python service**: it will be deployed to Hugging Face Spaces once it does retrieval. It isn't needed for the live site yet.
+- **Python service**: it lives on Hugging Face Spaces (step 5). A free Space sleeps after 48 hours without visitors; the first question afterwards can take a minute or two while it wakes.
+
+## 5. Hugging Face Spaces (Python retrieval service)
+
+The Python service (search, embeddings, answers) runs in a free **Docker Space**: 2 CPUs and 16 GB of memory, no card. The recipe is [`retrieval/Dockerfile`](../retrieval/Dockerfile).
+
+**a. Make a shared password.** The Space is public, so Python only answers requests that carry a secret key (otherwise anyone could use up your Groq quota). In a terminal, run:
+
+```powershell
+py -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Keep the printed value handy for steps b and d. It's a password: don't commit it or paste it into chat.
+
+**b. Create the Space.**
+1. Sign up at https://huggingface.co (free).
+2. Click your avatar, then **New Space**. Name: `citationforge-retrieval`. SDK: **Docker**, template **Blank**. Hardware: **CPU basic (free)**. Visibility: **Public**.
+3. In the Space, open **Settings → Variables and secrets** and add these as **secrets**:
+   - `MONGODB_URI`: the same Atlas string as in your `.env` files
+   - `GROQ_API_KEY`: your Groq key
+   - `RETRIEVAL_API_KEY`: the value from step a
+
+**c. Send the code to the Space.** A Space is its own git repository. Only the `retrieval/` folder goes there.
+1. Create a token: avatar → **Settings → Access Tokens → Create new token**, type **Write**.
+2. From the project folder, run these once (use your Hugging Face username):
+
+   ```powershell
+   git remote add space https://huggingface.co/spaces/<username>/citationforge-retrieval
+   ```
+
+   ```powershell
+   git subtree push --prefix retrieval space main
+   ```
+
+   When git asks, the username is your Hugging Face username and the password is the token from step 1.
+   If the push is refused ("rejected", because the new Space already has its own starter files), replace them with these two commands instead. They only overwrite the Space, never GitHub:
+
+   ```powershell
+   $sha = git subtree split --prefix retrieval main
+   ```
+
+   ```powershell
+   git push space "${sha}:main" --force
+   ```
+3. The Space shows **Building** (the first build downloads packages and the model: about 5 minutes), then **Running**.
+4. Open `https://<username>-citationforge-retrieval.hf.space/health`. You should see `"database":"connected"`, `"embedder":"bge-small-en-v1.5"` and `"llm":"groq (openai/gpt-oss-20b)"`.
+
+**d. Point Render at it.** In Render → your service → **Environment**, add:
+- `RETRIEVAL_URL` = `https://<username>-citationforge-retrieval.hf.space`
+- `RETRIEVAL_API_KEY` = the value from step a
+
+Render redeploys. Now the live site can upload PDFs and answer questions.
+
+**Updating the Space later:** after committing changes in `retrieval/`, run the `git subtree push` command from step c again.

@@ -14,6 +14,7 @@ A scheduled task builds one day of this plan every evening at 9 PM, starting **T
 Things only you can do: creating accounts, passwords, API keys, downloads. The daily build adds to this list; you tick items off.
 
 - [~] Day 1: MongoDB Atlas is done (21 Nov: both `.env` files connected). Still to do: Render and Vercel accounts and deploy, following [DEPLOY.md](DEPLOY.md).
+- [ ] **Day 13: Hugging Face Space** (after Render). Follow [DEPLOY.md](DEPLOY.md) step 5: make a shared password, create a free Docker Space with three secrets, push the `retrieval/` folder to it, then add `RETRIEVAL_URL` and `RETRIEVAL_API_KEY` in Render.
 - [x] Day 3: Atlas connected and the NIST manual uploaded through Express (21 Nov): `ready`, 32 pages, 52 chunks with vectors.
 - [ ] Day 4: after Day 3 works, try it in the browser. Start the three services (terminal 1: `cd retrieval` then `.venv\Scripts\python -m uvicorn app.main:app --port 8000`; terminal 2: `cd server` then `npm run dev`; terminal 3: `cd client` then `npm run dev`). Open http://localhost:5173, click **Choose File**, pick `retrieval/data/manuals/nist_cybersecurity_framework_2.0.pdf`, click **Upload**. After a second or two it should say "ready: 32 pages, 52 chunks" and the document appears in the list with a green **ready** badge. Uploading the same file again should say "was already uploaded". Before Atlas is set up, the list shows "Database not connected", which is expected.
 - [x] Day 2: download public-domain manuals into `retrieval/data/manuals/`. Done 17 Nov: NASA Systems Engineering Handbook and NIST Cybersecurity Framework 2.0 (sources in [retrieval/data/SOURCES.md](../retrieval/data/SOURCES.md)).
@@ -37,7 +38,7 @@ Things only you can do: creating accounts, passwords, API keys, downloads. The d
 - [x] **Day 10 (Thu 26 Nov):** Express `/api/ask` and chat history in MongoDB. *Done when:* you can ask through Express. *(Done 21 Nov: answers and refusals come back with `saved: true`.)*
 - [x] **Day 11 (Fri 27 Nov):** React chat UI with citation cards (page and snippet). *Done when:* you can ask in the browser and see citations. *(Done 21 Nov: real Groq answer with a NIST p. 9 citation card in the browser.)*
 - [x] **Day 12 (Sat 28 Nov):** Retrieved-context panel and abstention message in the UI. *Done when:* you can see why it answered. *(Done 20 Nov: "Why this answer?" panel and "Not answered" notice, checked in the browser.)*
-- [ ] **Day 13 (Sun 29 Nov):** Deploy Python to Hugging Face Spaces (Docker, Python 3.12). *Done when:* the full app works on the live link.
+- [~] **Day 13 (Sun 29 Nov):** Deploy Python to Hugging Face Spaces (Docker, Python 3.12). *Done when:* the full app works on the live link. *(Built 22 Nov: `retrieval/Dockerfile`, the Space README, and an `X-API-Key` check so the public Space only answers our Express server. Needs you: Render + Vercel, then the Space, per [DEPLOY.md](DEPLOY.md) steps 2–5.)*
 - [ ] **Day 14 (Mon 30 Nov):** Catch-up.
 
 ## Week 3: Evaluation data and runner

@@ -1,0 +1,8 @@
+# Keep secrets, local packages and the big PDFs out of the image.
+.env
+.venv/
+data/
+tests/
+.pytest_cache/
+__pycache__/
+*.pyc
