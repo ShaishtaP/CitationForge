@@ -321,3 +321,19 @@ With just the Groq key you can already try real answers: start Python, upload a 
 With the real model, the gap between "related" (0.72 and up) and "unrelated" (0.53 and below) is wide, so the 0.6 refuse line has room on both sides. The stand-in's gap was 0.22 vs 0.25. The real threshold gets tuned properly on the dev set (Day 24).
 
 **Cost:** embedding the whole NASA manual (650+ chunks) now takes about a minute on this laptop's CPU instead of a fraction of a second. That happens once per upload, and well within the 180-second upload timeout. A question is a single short embedding, so asking stays fast.
+
+## Atlas and Groq connected: the whole app works for real (2026-11-21)
+
+**What changed:** you added `MONGODB_URI` (both `.env` files) and `GROQ_API_KEY`. Both services report `database: connected`, and Python reports `groq (openai/gpt-oss-20b)`.
+
+**Checked from start to finish:**
+- **Upload through Express:** NIST saved to Atlas, `ready`, 32 pages, 52 chunks with real-model vectors, in about 10 seconds.
+- **"What are the six Functions of the Cybersecurity Framework?"** Answered with citations to pp. 8–10.
+- **"What is an organizational profile?"** Answered with citations to pp. 10–12, in about 2.7 seconds.
+- **"Who won the football world cup in 2018?"** Refused at gate 1 (best match 0.45, the line is 0.6), with no AI call and no tokens spent.
+- **In the browser:** "What does the PROTECT function cover?" gave a cited answer, and the source card points to NIST p. 9.
+- **History:** every reply came back `saved: true` (chat history in Atlas).
+
+**Bug found and fixed:** the first real question was refused with "no valid citations", even though Groq's answer was right. The model put its sources only in the JSON `"citations": [1, 3, 5]` list and left the `[n]` markers out of the sentence, and the code only looked for markers in the text. Now, when the text has no markers, that list is used instead, keeping only numbers that point to real passages, and the markers are added after the answer. An answer with no real sources at all is still refused. Two new tests cover this (61 Python tests now).
+
+**Worth noting for Gate 3 (Day 19):** an answer can cite one passage while also using details from the others. Checking that each citation really supports its sentence is exactly what Gate 3 is for.

@@ -13,29 +13,29 @@ A scheduled task builds one day of this plan every evening at 9 PM, starting **T
 
 Things only you can do: creating accounts, passwords, API keys, downloads. The daily build adds to this list; you tick items off.
 
-- [ ] Day 1: create MongoDB Atlas, Render and Vercel accounts and deploy by following [DEPLOY.md](DEPLOY.md). Paste the Atlas connection string into `server/.env` and `retrieval/.env`.
-- [ ] Day 3: after Day 1, also create `retrieval/.env` (copy `retrieval/.env.example`) and paste the **same** `MONGODB_URI` there, so Python can save chunks. Then start both servers and upload a manual: `curl -F "file=@retrieval/data/manuals/nist_cybersecurity_framework_2.0.pdf" http://localhost:5000/api/documents`. It should answer `"status":"ready"` with 52 chunks. In Atlas → Browse Collections you'll see `documents` and `chunks`.
+- [~] Day 1: MongoDB Atlas is done (21 Nov: both `.env` files connected). Still to do: Render and Vercel accounts and deploy, following [DEPLOY.md](DEPLOY.md).
+- [x] Day 3: Atlas connected and the NIST manual uploaded through Express (21 Nov): `ready`, 32 pages, 52 chunks with vectors.
 - [ ] Day 4: after Day 3 works, try it in the browser. Start the three services (terminal 1: `cd retrieval` then `.venv\Scripts\python -m uvicorn app.main:app --port 8000`; terminal 2: `cd server` then `npm run dev`; terminal 3: `cd client` then `npm run dev`). Open http://localhost:5173, click **Choose File**, pick `retrieval/data/manuals/nist_cybersecurity_framework_2.0.pdf`, click **Upload**. After a second or two it should say "ready: 32 pages, 52 chunks" and the document appears in the list with a green **ready** badge. Uploading the same file again should say "was already uploaded". Before Atlas is set up, the list shows "Database not connected", which is expected.
 - [x] Day 2: download public-domain manuals into `retrieval/data/manuals/`. Done 17 Nov: NASA Systems Engineering Handbook and NIST Cybersecurity Framework 2.0 (sources in [retrieval/data/SOURCES.md](../retrieval/data/SOURCES.md)).
-- [ ] **Day 8: free Groq API key** (no card needed). Go to https://console.groq.com → sign up → **API Keys** → **Create API Key** → copy it. Open `retrieval/.env` (create it by copying `retrieval/.env.example` if it doesn't exist) and paste it after `GROQ_API_KEY=`. Never paste it in chat. Then restart the Python service and open http://localhost:8000/health: `llm` should say `groq (openai/gpt-oss-20b)`.
+- [x] **Day 8: free Groq API key.** Done 21 Nov: `/health` shows `groq (openai/gpt-oss-20b)` and real cited answers work.
 - [x] **Day 5: install Python 3.12.** Done 20 Nov: Python 3.12.10 installed, `retrieval\.venv` rebuilt with it, and the real embedding model (`bge-small-en-v1.5`) is now used automatically.
 
 ## Week 1: Live site, documents, search
 
 - [~] **Day 1 (Tue 17 Nov):** *(you)* Create MongoDB Atlas, Render and Vercel accounts and follow [DEPLOY.md](DEPLOY.md). The deploy code is already done. *Done when:* the live link shows two green pills.
 - [x] **Day 2 (Wed 18 Nov):** Install Python 3.12, pick 3–4 public-domain manuals, run `cli.py` on them, strip repeated page headers/footers. *Done when:* chunks look clean on real manuals.
-- [~] **Day 3 (Thu 19 Nov):** Express Document model and upload route that forwards PDFs to Python `/ingest`. *Done when:* uploading through Express saves chunks to Atlas. *(Code and tests done 18 Nov; the Atlas check waits on Day 1.)*
-- [~] **Day 4 (Fri 20 Nov):** React upload page and documents list. *Done when:* you can upload a PDF in the browser. *(Code and tests done 20 Nov; a real upload needs Atlas from Day 1.)*
-- [~] **Day 5 (Sat 21 Nov):** Python: embed every chunk with a free local model and store vectors in MongoDB. *Done when:* chunks in the database have vectors. *(Code and tests done 20 Nov; the real model runs on Python 3.12 since 20 Nov; saving needs Atlas.)*
+- [x] **Day 3 (Thu 19 Nov):** Express Document model and upload route that forwards PDFs to Python `/ingest`. *Done when:* uploading through Express saves chunks to Atlas. *(Done 21 Nov: NIST saved to Atlas, 52 chunks.)*
+- [~] **Day 4 (Fri 20 Nov):** React upload page and documents list. *Done when:* you can upload a PDF in the browser. *(Atlas works now, so this only needs you to try an upload in the browser: see the Day 4 item above. The NASA manual is a good one; it takes about a minute.)*
+- [x] **Day 5 (Sat 21 Nov):** Python: embed every chunk with a free local model and store vectors in MongoDB. *Done when:* chunks in the database have vectors. *(Done 21 Nov: `bge-small-en-v1.5` vectors saved in Atlas.)*
 - [x] **Day 6 (Sun 22 Nov):** Python `/search` endpoint returning the top 5 chunks with pages. *Done when:* a question returns the right pages. *(Done 20 Nov: with the real model, 6/6 on-topic questions find the right manual and pages, and 4/4 off-topic ones score below the 0.6 line.)*
 - [x] **Day 7 (Mon 23 Nov):** Catch-up and review the week's code. *(Done 20 Nov: all suites green, README in sync.)*
 
 ## Week 2: Answers with citations, plus abstention
 
-- [~] **Day 8 (Tue 24 Nov):** Groq account (free); `/answer` endpoint using numbered passages and `[n]` citations. *Done when:* the command line gives cited answers. *(Code and tests done 20 Nov; needs your free Groq key.)*
-- [~] **Day 9 (Wed 25 Nov):** Abstention gates 1 and 2 (score threshold, "insufficient evidence"). *Done when:* off-topic questions get refused. *(Gate 1 already refuses off-topic questions on the NIST manual; gate 2 needs the Groq key.)*
-- [~] **Day 10 (Thu 26 Nov):** Express `/api/ask` and chat history in MongoDB. *Done when:* you can ask through Express. *(Asking through Express works now (refusals checked live); cited answers need the Groq key, history needs Atlas.)*
-- [~] **Day 11 (Fri 27 Nov):** React chat UI with citation cards (page and snippet). *Done when:* you can ask in the browser and see citations. *(Built 20 Nov and checked in the browser with a stand-in AI; real answers need the Groq key.)*
+- [x] **Day 8 (Tue 24 Nov):** Groq account (free); `/answer` endpoint using numbered passages and `[n]` citations. *Done when:* the command line gives cited answers. *(Done 21 Nov. Fix found live: gpt-oss-20b sometimes lists sources only in `citations` and not as `[n]` in the text, so that list is now used as a fallback.)*
+- [x] **Day 9 (Wed 25 Nov):** Abstention gates 1 and 2 (score threshold, "insufficient evidence"). *Done when:* off-topic questions get refused. *(Done 21 Nov: the football question is refused at gate 1 (0.45 < 0.6) with no AI call.)*
+- [x] **Day 10 (Thu 26 Nov):** Express `/api/ask` and chat history in MongoDB. *Done when:* you can ask through Express. *(Done 21 Nov: answers and refusals come back with `saved: true`.)*
+- [x] **Day 11 (Fri 27 Nov):** React chat UI with citation cards (page and snippet). *Done when:* you can ask in the browser and see citations. *(Done 21 Nov: real Groq answer with a NIST p. 9 citation card in the browser.)*
 - [x] **Day 12 (Sat 28 Nov):** Retrieved-context panel and abstention message in the UI. *Done when:* you can see why it answered. *(Done 20 Nov: "Why this answer?" panel and "Not answered" notice, checked in the browser.)*
 - [ ] **Day 13 (Sun 29 Nov):** Deploy Python to Hugging Face Spaces (Docker, Python 3.12). *Done when:* the full app works on the live link.
 - [ ] **Day 14 (Mon 30 Nov):** Catch-up.
