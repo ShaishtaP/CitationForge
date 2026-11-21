@@ -95,6 +95,22 @@ def test_answer_citing_only_missing_passages_abstains():
     assert body["abstain_reason"] == "no_valid_citations"
 
 
+def test_citations_list_is_used_when_text_has_no_markers():
+    # Seen with Groq's gpt-oss-20b: sources only in "citations", none in the text.
+    set_llm(FakeLLM({"answer": "Boil water for at least one minute.", "citations": [1, 9, 1], "insufficient_evidence": False}))
+    body = ask("How long should I boil water?").json()
+    assert body["abstained"] is False
+    assert body["answer"] == "Boil water for at least one minute. [1]"  # [9] doesn't exist, so it's dropped
+    assert [c["n"] for c in body["citations"]] == [1]
+
+
+def test_no_markers_and_no_citations_list_still_abstains():
+    set_llm(FakeLLM({"answer": "Boil water for at least one minute.", "citations": ["one"], "insufficient_evidence": False}))
+    body = ask("How long should I boil water?").json()
+    assert body["abstained"] is True
+    assert body["abstain_reason"] == "no_valid_citations"
+
+
 def test_no_documents_abstains(fast_offline_services):
     fast_offline_services._rows.clear()
     fast_offline_services.version += 1

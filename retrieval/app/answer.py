@@ -84,6 +84,13 @@ def clean_citations(answer: str, passage_count: int) -> tuple[str, list[int]]:
     return cleaned, cited
 
 
+def _as_numbers(value) -> list[int]:
+    """The LLM's "citations" list as whole numbers; anything else (text, junk) is ignored."""
+    if not isinstance(value, list):
+        return []
+    return [n for n in value if isinstance(n, int) and not isinstance(n, bool)]
+
+
 def _numbered(hits: list[dict]) -> list[dict]:
     return [{"n": n, **h} for n, h in enumerate(hits, start=1)]
 
@@ -143,6 +150,12 @@ def answer_question(
         return finish("insufficient_evidence")
 
     answer, cited = clean_citations(str(data["answer"]), len(hits))
+    if not cited:
+        # Some models (e.g. gpt-oss-20b) list sources only in "citations" and leave the [n] markers
+        # out of the text. Use that list then, keeping only numbers that point to real passages.
+        cited = list(dict.fromkeys(n for n in _as_numbers(data.get("citations")) if 1 <= n <= len(hits)))
+        if cited:
+            answer = answer.rstrip() + " " + "".join(f"[{n}]" for n in cited)
     if not cited:
         return finish("no_valid_citations")
 
