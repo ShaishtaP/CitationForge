@@ -350,3 +350,5 @@ With the real model, the gap between "related" (0.72 and up) and "unrelated" (0.
 **Why `git subtree push`:** a Space is its own little git repository, and it only needs the Python folder. `subtree push` sends just `retrieval/` (with its history) to the Space, while GitHub keeps the whole project.
 
 **What's left (you):** Render and Vercel (DEPLOY.md steps 2–4), then the Space (step 5). After that, the live link works from start to finish and Day 13 is done.
+
+**Test build on the laptop (22 Nov):** `docker build` took about 1.5 minutes and made a 738 MB image (Python, PyMuPDF, onnxruntime and the model). Run like the Space (port 7860, `.env` settings and a test `RETRIEVAL_API_KEY`), it connected to Atlas, used `bge-small-en-v1.5` without downloading anything, refused `/search` with no key or the wrong key (401), and answered "What is the purpose of the GOVERN function?" with the right key. So the Dockerfile is known to work before the Space builds it.
