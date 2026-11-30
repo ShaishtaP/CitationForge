@@ -373,3 +373,22 @@ All suites green (Python 63, server 21, client 9), plus lint and build. The READ
 **Try it:** `cd retrieval` then `.venv\Scripts\python -m pytest tests/test_questions.py -v`.
 
 **Next (Day 16):** about 25 *unanswerable* questions that sound like they belong in these manuals but aren't covered (the real test of refusing), then a dev/test split, with the test set frozen before any tuning.
+
+## Day 16: unanswerable questions, and a locked test set (2026-11-30)
+
+**Why:** an assistant that answers everything would score perfectly on the 57 answerable questions. To measure *refusing well*, we also need questions it should **not** answer. And to keep the final numbers honest, some questions must stay untouched until the very end.
+
+**What was built**
+- **`retrieval/eval/questions_unanswerable.jsonl`:** 30 questions in three kinds:
+  - **near miss (22):** sounds like it belongs in the manual, but isn't covered. For example, "Which CSF Tier does an organization need to reach for HIPAA compliance?" or "What was the total cost of the James Webb Space Telescope?" These are the hard ones, because search *will* find related-looking passages.
+  - **false premise (3):** assumes something untrue. For example, "What is the seventh Function added in CSF 2.0?" (there are six) or "What happens in Phase G, after Closeout?"
+  - **off topic (5):** nothing to do with either manual (football, cake, Pride and Prejudice). These should be refused cheaply at gate 1.
+- **Proof they're unanswerable:** each question lists `absent` words an answer would need (HIPAA, Webb, Phase G…). A test confirms none of them appears anywhere in either manual, matching **whole words**. That last part fixed a real false alarm: "phase g" was matching "phase **g**ate".
+- **`retrieval/eval/split.json`:** the questions split into **dev (44)** and **test (43)**. The split is balanced: both halves cover both manuals, every question type and all three unanswerable kinds, with about a third unanswerable. It's made by `make_split(seed=16)`, so it can always be rebuilt identically, and a test makes sure the file matches.
+- **The test set is frozen.** A test stores a *fingerprint* (a short hash) of the 43 test questions. Changing, adding or removing any of them makes the test fail. I tried it: adding one word to a test question turned it red.
+
+**Why dev and test are kept apart:** from now on we'll tune things like the 0.6 threshold and the search settings. If we tuned on the same questions we report, we'd be marking our own homework, and the numbers would look better than reality. So we tune on **dev** only and run **test** once, at the end (Day 24).
+
+**Tests:** 7 new, 75 Python in total.
+
+**Next (Day 17):** hybrid search, which adds classic keyword matching (BM25) next to the meaning-based vectors and combines both, as a setting the evaluation can compare.
