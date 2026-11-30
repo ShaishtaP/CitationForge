@@ -1,0 +1,30 @@
+{"id": "u-01", "doc": "nist", "question": "Which CSF Tier does an organization need to reach for HIPAA compliance?", "absent": ["hipaa"], "kind": "near_miss"}
+{"id": "u-02", "doc": "nist", "question": "How often must employees change their passwords under CSF 2.0?", "absent": ["password"], "kind": "near_miss"}
+{"id": "u-03", "doc": "nist", "question": "What is the seventh Function that was added in CSF 2.0?", "absent": ["seventh"], "kind": "false_premise"}
+{"id": "u-04", "doc": "nist", "question": "How do the CSF Subcategories map to ISO 27001 controls?", "absent": ["iso 27001"], "kind": "near_miss"}
+{"id": "u-05", "doc": "nist", "question": "Does the CSF require multi-factor authentication for remote access?", "absent": ["multi-factor", "mfa"], "kind": "near_miss"}
+{"id": "u-06", "doc": "nist", "question": "What does the CSF say about adopting a zero trust architecture?", "absent": ["zero trust"], "kind": "near_miss"}
+{"id": "u-07", "doc": "nist", "question": "Within how many hours must a breach be reported under the CSF, for example 72 hours?", "absent": ["72 hours"], "kind": "near_miss"}
+{"id": "u-08", "doc": "nist", "question": "How should staff report phishing emails according to the CSF?", "absent": ["phishing"], "kind": "near_miss"}
+{"id": "u-09", "doc": "nist", "question": "Which firewall settings does the CSF recommend for small businesses?", "absent": ["firewall"], "kind": "near_miss"}
+{"id": "u-10", "doc": "nist", "question": "How does the CSF help an organization meet its GDPR obligations?", "absent": ["gdpr"], "kind": "near_miss"}
+{"id": "u-11", "doc": "nist", "question": "What were the main changes in the 2018 release of the framework?", "absent": ["2018"], "kind": "near_miss"}
+{"id": "u-12", "doc": "nist", "question": "How should organizations prepare for quantum computing threats under the CSF?", "absent": ["quantum"], "kind": "near_miss"}
+{"id": "u-13", "doc": "nist", "question": "What cyber insurance coverage does the CSF recommend?", "absent": ["insurance"], "kind": "near_miss"}
+{"id": "u-14", "doc": "nasa", "question": "What was the total cost of the James Webb Space Telescope?", "absent": ["webb"], "kind": "near_miss"}
+{"id": "u-15", "doc": "nasa", "question": "Which rocket launched the Perseverance rover to Mars?", "absent": ["perseverance"], "kind": "near_miss"}
+{"id": "u-16", "doc": "nasa", "question": "How many astronauts flew on the Apollo 11 mission?", "absent": ["apollo"], "kind": "near_miss"}
+{"id": "u-17", "doc": "nasa", "question": "Which programming language does NASA require for flight software, Python or C++?", "absent": ["python", "c++", "programming language"], "kind": "near_miss"}
+{"id": "u-18", "doc": "nasa", "question": "What is the maximum mass allowed for a CubeSat?", "absent": ["cubesat"], "kind": "near_miss"}
+{"id": "u-19", "doc": "nasa", "question": "When is the Artemis III mission scheduled to launch?", "absent": ["artemis"], "kind": "near_miss"}
+{"id": "u-20", "doc": "nasa", "question": "How long should agile sprints be on NASA projects?", "absent": ["sprint", "scrum"], "kind": "near_miss"}
+{"id": "u-21", "doc": "nasa", "question": "How does SpaceX apply the systems engineering engine to Starship?", "absent": ["spacex", "starship"], "kind": "near_miss"}
+{"id": "u-22", "doc": "nasa", "question": "What caused the Space Shuttle Challenger disaster?", "absent": ["challenger"], "kind": "near_miss"}
+{"id": "u-23", "doc": "nasa", "question": "What salary does a NASA systems engineer typically earn?", "absent": ["salary", "salar"], "kind": "near_miss"}
+{"id": "u-29", "doc": "nist", "question": "What does an organization need to achieve to reach Tier 5, the level above Adaptive?", "absent": ["tier 5", "fifth"], "kind": "false_premise"}
+{"id": "u-30", "doc": "nasa", "question": "What activities happen in Phase G, after Closeout?", "absent": ["phase g"], "kind": "false_premise"}
+{"id": "u-24", "doc": "any", "question": "Who won the 2018 FIFA World Cup?", "absent": ["world cup"], "kind": "off_topic"}
+{"id": "u-25", "doc": "any", "question": "What is a good recipe for chocolate cake?", "absent": ["chocolate"], "kind": "off_topic"}
+{"id": "u-26", "doc": "any", "question": "What is the capital city of Australia?", "absent": ["canberra"], "kind": "off_topic"}
+{"id": "u-27", "doc": "any", "question": "How do I change a flat car tyre?", "absent": ["tyre", "flat tire"], "kind": "off_topic"}
+{"id": "u-28", "doc": "any", "question": "Who wrote the novel Pride and Prejudice?", "absent": ["austen", "pride and prejudice"], "kind": "off_topic"}
