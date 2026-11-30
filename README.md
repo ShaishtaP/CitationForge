@@ -33,6 +33,9 @@ CitationForge/
 │   ├── app/llm.py        Calls a free LLM (Groq or Gemini) over HTTP
 │   ├── app/answer.py     Cited answers + abstention gates
 │   ├── app/main.py       API: /health, /ingest, /search, /answer, /reembed
+│   ├── app/questions.py  Loads and checks the evaluation question set
+│   ├── eval/             Evaluation questions with their answer pages (the answer key)
+│   ├── Dockerfile        Container for Hugging Face Spaces
 │   ├── cli.py            Try chunking a PDF from the terminal
 │   └── tests/            pytest tests
 └── docs/DEPLOY.md        Free deployment guide

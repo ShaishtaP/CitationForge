@@ -39,11 +39,11 @@ Things only you can do: creating accounts, passwords, API keys, downloads. The d
 - [x] **Day 11 (Fri 27 Nov):** React chat UI with citation cards (page and snippet). *Done when:* you can ask in the browser and see citations. *(Done 21 Nov: real Groq answer with a NIST p. 9 citation card in the browser.)*
 - [x] **Day 12 (Sat 28 Nov):** Retrieved-context panel and abstention message in the UI. *Done when:* you can see why it answered. *(Done 20 Nov: "Why this answer?" panel and "Not answered" notice, checked in the browser.)*
 - [~] **Day 13 (Sun 29 Nov):** Deploy Python to Hugging Face Spaces (Docker, Python 3.12). *Done when:* the full app works on the live link. *(Built 22 Nov: `retrieval/Dockerfile`, the Space README, and an `X-API-Key` check so the public Space only answers our Express server. Needs you: Render + Vercel, then the Space, per [DEPLOY.md](DEPLOY.md) steps 2–5.)*
-- [ ] **Day 14 (Mon 30 Nov):** Catch-up.
+- [x] **Day 14 (Mon 30 Nov):** Catch-up. *(Done 30 Nov: all suites, lint and build green; README structure updated.)*
 
 ## Week 3: Evaluation data and runner
 
-- [ ] **Day 15 (Tue 1 Dec):** Write about 50 answerable questions, each with its correct page(s). *Done when:* questions file, part 1, exists.
+- [x] **Day 15 (Tue 1 Dec):** Write about 50 answerable questions, each with its correct page(s). *Done when:* questions file, part 1, exists. *(Done 30 Nov: 57 questions in `retrieval/eval/questions_answerable.jsonl` (25 NIST, 32 NASA); a test checks every fact is really on its pages.)*
 - [ ] **Day 16 (Wed 2 Dec):** Write about 25 tricky unanswerable questions; split into dev and test sets, then freeze the test set. *Done when:* the question set is final.
 - [ ] **Day 17 (Thu 3 Dec):** Hybrid retrieval (BM25 + vectors) as a setting. *Done when:* both retrieval modes work.
 - [ ] **Day 18 (Fri 4 Dec):** Evaluation runner: recall@k, abstention accuracy, latency, tokens. *Done when:* first real numbers.

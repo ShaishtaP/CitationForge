@@ -352,3 +352,24 @@ With the real model, the gap between "related" (0.72 and up) and "unrelated" (0.
 **What's left (you):** Render and Vercel (DEPLOY.md steps 2–4), then the Space (step 5). After that, the live link works from start to finish and Day 13 is done.
 
 **Test build on the laptop (22 Nov):** `docker build` took about 1.5 minutes and made a 738 MB image (Python, PyMuPDF, onnxruntime and the model). Run like the Space (port 7860, `.env` settings and a test `RETRIEVAL_API_KEY`), it connected to Atlas, used `bge-small-en-v1.5` without downloading anything, refused `/search` with no key or the wrong key (401), and answered "What is the purpose of the GOVERN function?" with the right key. So the Dockerfile is known to work before the Space builds it.
+
+## Day 14: catch-up (2026-11-30)
+
+All suites green (Python 63, server 21, client 9), plus lint and build. The README structure now lists the Dockerfile and the new `eval/` folder. Still open for you: the live deploy (Render, Vercel, Hugging Face), and restoring `retrieval/.env.example` (`git restore retrieval/.env.example`).
+
+## Day 15: the answer key, part 1 (57 answerable questions) (2026-11-30)
+
+**Why:** to *measure* the assistant (Days 18–24), we need questions whose right answer we already know, like an exam with a marking scheme. Then a script can check "did search find the right page?" and "did the answer cite it?" for every question, automatically.
+
+**What was built**
+- **`retrieval/eval/questions_answerable.jsonl`:** 57 questions (25 on the NIST CSF, 32 on the NASA handbook), one per line. Each one records:
+  - `doc` and `pages`: where the answer is (PDF page numbers, the same numbering the chunks use).
+  - `facts`: short phrases copied word for word from those pages, which a correct answer should contain.
+  - `type`: definition, list, purpose, comparison, fact or reasoning, so results can later be broken down by kind of question.
+- The questions are **written in my own words**, not copied from the manual. Otherwise search would only be tested on exact phrase matching.
+- **`app/questions.py`:** loads the files and checks their shape.
+- **`tests/test_questions.py`:** checks the answer key itself. It opens each manual and confirms **every fact really appears on the pages listed**. When the manuals aren't downloaded (they're not in git), that part is skipped. To prove the check has teeth, I moved every answer one page later: 53 of 57 questions then failed (the other 4 have a phrase that also appears on the next page). 5 new tests, 68 in total.
+
+**Try it:** `cd retrieval` then `.venv\Scripts\python -m pytest tests/test_questions.py -v`.
+
+**Next (Day 16):** about 25 *unanswerable* questions that sound like they belong in these manuals but aren't covered (the real test of refusing), then a dev/test split, with the test set frozen before any tuning.
