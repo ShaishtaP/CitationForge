@@ -419,3 +419,44 @@ All suites green (Python 63, server 21, client 9), plus lint and build. The READ
 **Something to remember for Day 24:** only 5–6 of the 15 unanswerable dev questions score below the 0.6 line. Near misses like "HIPAA" or "James Webb" find related-looking passages, so gate 1 lets them through and gate 2 (the AI saying "not enough evidence") has to catch them. The evaluation runner (Day 18) will show how well that works.
 
 **The default stays `vector` for now.** The roadmap tunes settings on Day 24, using the full evaluation rather than one quick check. To try hybrid today, add `SEARCH_MODE=hybrid` to `retrieval/.env`.
+
+## Day 18: the evaluation runner, and the first real numbers (2026-12-04)
+
+**What was built**
+- **`app/evaluation.py`:** asks every question in a set through the *real* pipeline (search, gate 1, Groq, gate 2, citation check) and marks each reply against the answer key:
+  - **recall@k:** for answerable questions, did a passage from the right page reach the AI?
+  - **abstention accuracy:** answered the answerable ones *and* refused the unanswerable ones. It's split into "answered when answerable" (a refusal there is a **false refusal**) and "refused when unanswerable" (an answer there is a **false answer**, the dangerous kind).
+  - **latency:** median and p95 (the slowest 5%).
+  - **tokens and cost:** $0 on Groq's free tier, plus an estimate at example paid prices (`EVAL_PRICE_IN` / `EVAL_PRICE_OUT`), to show what it would cost at scale.
+- **`cli_eval.py`:** runs it from the terminal and prints a summary.
+  - Manuals are loaded **into memory, never into Atlas**.
+  - Vectors are cached in `eval/.cache/`, so only the first run embeds (about a minute).
+  - Full reports go to `eval/runs/`.
+  - The **frozen test set refuses to run** without `--i-am-done-tuning`.
+  - Groq's free-tier rate limits are waited out (it uses the wait time Groq asks for) instead of failing.
+- **8 new tests** with a fake pipeline, so every score is checked exactly (95 Python in total).
+
+**Try it**
+```powershell
+cd retrieval
+.venv\Scripts\python cli_eval.py --mode hybrid
+```
+
+**First real numbers (dev set: 29 answerable + 15 unanswerable; k=5; threshold 0.6; Groq `openai/gpt-oss-20b`)**
+
+| | vector | hybrid |
+|---|---|---|
+| recall@5 | 83% | **93%** |
+| abstention accuracy | 98% | 98% |
+| answered when answerable | 97% (1 false refusal) | 97% (1 false refusal) |
+| refused when unanswerable | **100%** (0 false answers) | **100%** (0 false answers) |
+| refused at gate 1 / gate 2 | 5 / 11 | 6 / 10 |
+| latency median / p95 | 1.39 s / 2.44 s | 1.36 s / 1.95 s |
+| tokens per question | about 1,550 | about 1,550 |
+| cost | $0 (about $0.012 for the run at example paid prices) | same |
+
+**What the numbers say**
+- **Refusing works.** All 15 unanswerable dev questions were refused, including near misses like HIPAA and James Webb. Gate 1 caught 5–6, and **gate 2 (the AI saying "not enough evidence") caught the rest**, which confirms Day 17's guess.
+- **Hybrid finds the right page more often** (93% against 83%) with the same accuracy, and it's slightly faster.
+- **Some recall misses aren't mistakes.** Facts sometimes repeat: the four Tiers are on p. 12 *and* in the glossary on p. 31, and the verification methods appear again on p. 206. The AI answered correctly from the other page, but our answer key lists one page. Day 19's citation-support check judges by what the cited text actually says, so it'll measure this more fairly.
+- **One over-cautious refusal per mode** (nist-24 / nasa-27): the right page was there, but the AI still said "not enough evidence". That's something to watch when tuning on Day 24.
