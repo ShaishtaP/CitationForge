@@ -392,3 +392,30 @@ All suites green (Python 63, server 21, client 9), plus lint and build. The READ
 **Tests:** 7 new, 75 Python in total.
 
 **Next (Day 17):** hybrid search, which adds classic keyword matching (BM25) next to the meaning-based vectors and combines both, as a setting the evaluation can compare.
+
+## Day 17: hybrid search (keywords + meaning) (2026-12-04)
+
+**Why:** vector search matches *meaning*, but it can blur exact terms ("SEMP", "PR.AA", "Phase D"). Keyword search does the opposite. Combining them usually beats either one, and now we can measure it instead of guessing.
+
+**What was built**
+- **`app/bm25.py`:** BM25, the classic keyword-ranking formula, in about 40 lines of NumPy (no new package to install). Rare words count more than common ones ("SEMP" beats "system"), repeated words have diminishing returns, and long chunks don't win just by being long. The tokenizer keeps IDs like `pr.aa` and `7123.1` as one word.
+- **Three search modes** in `app/search.py`, chosen with `SEARCH_MODE` in `.env` or `"mode"` in a `/search` or `/answer` request:
+  - `vector`: meaning only (the default, unchanged).
+  - `bm25`: keywords only.
+  - `hybrid`: both lists combined with **reciprocal rank fusion**: each chunk gets `1/(60 + rank)` from each list. Ranks rather than raw scores, because cosine (0–1) and BM25 (0–20+) aren't on the same scale.
+- **Gate 1 still means the same thing:** every hit's `score` is the cosine similarity in all modes, and gate 1 now takes the *best* cosine among the passages (in hybrid, the first passage isn't always the closest in meaning).
+- **13 new tests** (88 Python in total): BM25 behaviour, every mode finding the right pages, the document filter, the setting and its validation.
+
+**First measurement, on the dev set only** (29 answerable and 15 unanswerable questions; both manuals embedded with the real model; the test set untouched):
+
+| Mode | recall@1 | recall@5 | MRR | ms per query |
+|---|---|---|---|---|
+| vector | 59% | 83% | 0.70 | 12 |
+| bm25 | 62% | 90% | 0.71 | 7 |
+| **hybrid** | **66%** | **93%** | **0.75** | 7 |
+
+*recall@5* = how often the right page is somewhere in the 5 passages the AI sees. *MRR* = on average, how high the right page ranks (1.0 = always first). Hybrid missed only 2 of 29 (nasa-14, nasa-24), against 5 for vector.
+
+**Something to remember for Day 24:** only 5–6 of the 15 unanswerable dev questions score below the 0.6 line. Near misses like "HIPAA" or "James Webb" find related-looking passages, so gate 1 lets them through and gate 2 (the AI saying "not enough evidence") has to catch them. The evaluation runner (Day 18) will show how well that works.
+
+**The default stays `vector` for now.** The roadmap tunes settings on Day 24, using the full evaluation rather than one quick check. To try hybrid today, add `SEARCH_MODE=hybrid` to `retrieval/.env`.

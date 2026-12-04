@@ -45,7 +45,7 @@ Things only you can do: creating accounts, passwords, API keys, downloads. The d
 
 - [x] **Day 15 (Tue 1 Dec):** Write about 50 answerable questions, each with its correct page(s). *Done when:* questions file, part 1, exists. *(Done 30 Nov: 57 questions in `retrieval/eval/questions_answerable.jsonl` (25 NIST, 32 NASA); a test checks every fact is really on its pages.)*
 - [x] **Day 16 (Wed 2 Dec):** Write about 25 tricky unanswerable questions; split into dev and test sets, then freeze the test set. *Done when:* the question set is final. *(Done 30 Nov: 30 unanswerable questions; dev 44 / test 43; the test set is locked by a fingerprint test.)*
-- [ ] **Day 17 (Thu 3 Dec):** Hybrid retrieval (BM25 + vectors) as a setting. *Done when:* both retrieval modes work.
+- [x] **Day 17 (Thu 3 Dec):** Hybrid retrieval (BM25 + vectors) as a setting. *Done when:* both retrieval modes work. *(Done 4 Dec: `mode` = vector / bm25 / hybrid (RRF). On the dev set, recall@5 was vector 83%, BM25 90%, hybrid 93%. The default stays vector until Day 24.)*
 - [ ] **Day 18 (Fri 4 Dec):** Evaluation runner: recall@k, abstention accuracy, latency, tokens. *Done when:* first real numbers.
 - [ ] **Day 19 (Sat 5 Dec):** Citation support check (gate 3) and citation support rate. *Done when:* all 5 metrics work.
 - [ ] **Day 20 (Sun 6 Dec):** Save evaluation runs to MongoDB through Express. *Done when:* runs are stored.
