@@ -24,6 +24,14 @@ class LLMError(Exception):
     """The provider answered with an error (rate limit, bad key, outage...)."""
 
 
+class LLMRateLimited(LLMError):
+    """Too many requests for the free tier. `retry_after` = seconds the provider asked us to wait."""
+
+    def __init__(self, message: str, retry_after: float = 0.0):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
 @dataclass
 class LLMReply:
     text: str  # the model's reply (a JSON string, because we ask for JSON)
@@ -38,7 +46,11 @@ def _post(url: str, headers: dict, payload: dict, provider: str) -> dict:
     except httpx.HTTPError as err:
         raise LLMError(f"Could not reach {provider}: {err}") from err
     if res.status_code == 429:
-        raise LLMError(f"{provider} free-tier rate limit reached. Wait a minute and try again.")
+        try:
+            wait = float(res.headers.get("retry-after", 0))
+        except ValueError:
+            wait = 0.0
+        raise LLMRateLimited(f"{provider} free-tier rate limit reached. Wait a minute and try again.", wait)
     if res.status_code in (401, 403):
         raise LLMError(f"{provider} rejected the API key. Check it in retrieval/.env.")
     if res.status_code >= 400:

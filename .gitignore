@@ -21,3 +21,7 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+
+# Evaluation: cached vectors and run reports (runs are stored in MongoDB from Day 20)
+retrieval/eval/.cache/
+retrieval/eval/runs/
