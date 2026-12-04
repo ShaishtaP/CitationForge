@@ -18,7 +18,7 @@ import time
 
 from .embeddings import get_embedder
 from .llm import LLMError, get_llm
-from .search import DEFAULT_CONFIG, search
+from .search import DEFAULT_CONFIG, default_mode, search
 
 SYSTEM_PROMPT = """You answer questions about documents using ONLY the numbered passages you are given.
 
@@ -101,12 +101,16 @@ def answer_question(
     doc_ids: list[str] | None = None,
     config: str = DEFAULT_CONFIG,
     min_score: float | None = None,
+    mode: str | None = None,
 ) -> dict:
     started = time.perf_counter()
     min_score = min_score_default() if min_score is None else min_score
-    hits = search(question, k, config, doc_ids)
+    mode = mode or default_mode()
+    hits = search(question, k, config, doc_ids, mode)
     retrieval_ms = (time.perf_counter() - started) * 1000
-    top_score = hits[0]["score"] if hits else None
+    # The best meaning match among the passages. In bm25/hybrid mode the first passage isn't
+    # necessarily the closest in meaning, so take the highest cosine score of all of them.
+    top_score = max(h["score"] for h in hits) if hits else None
 
     result = {
         "question": question,
@@ -118,6 +122,7 @@ def answer_question(
         "top_score": top_score,
         "min_score": min_score,
         "embedding_model": get_embedder().name,
+        "search_mode": mode,
         "model": None,
         "usage": {"prompt_tokens": 0, "completion_tokens": 0},
         "latency_ms": {"retrieval": round(retrieval_ms, 1), "llm": 0.0, "total": 0.0},

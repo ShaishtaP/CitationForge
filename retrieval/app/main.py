@@ -8,6 +8,7 @@ import hashlib
 import os
 import secrets
 import time
+from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
@@ -20,7 +21,7 @@ from .chunking import STRATEGIES, chunk_document, config_id  # noqa: E402
 from .embeddings import get_embedder  # noqa: E402
 from .llm import LLMError, LLMNotConfigured, llm_status  # noqa: E402
 from .parsing import parse_pdf  # noqa: E402
-from .search import DEFAULT_CONFIG, search  # noqa: E402
+from .search import DEFAULT_CONFIG, MODES, default_mode, search  # noqa: E402
 from .storage import db_status, get_store  # noqa: E402
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB keeps the free tier healthy
@@ -124,15 +125,18 @@ class SearchRequest(BaseModel):
     k: int = Field(5, ge=1, le=20, description="How many chunks to return")
     doc_ids: list[str] | None = Field(None, description="Only search these documents (default: all)")
     config_id: str = Field(DEFAULT_CONFIG, description="Which chunking setup to search")
+    mode: Literal[MODES] | None = Field(None, description="vector, bm25 or hybrid (default: SEARCH_MODE, else vector)")
 
 
 @app.post("/search", dependencies=protected)
 def search_chunks(req: SearchRequest):
     started = time.perf_counter()
-    hits = search(req.query, req.k, req.config_id, req.doc_ids)
+    mode = req.mode or default_mode()
+    hits = search(req.query, req.k, req.config_id, req.doc_ids, mode)
     return {
         "query": req.query,
         "config_id": req.config_id,
+        "mode": mode,
         "embedding_model": get_embedder().name,
         "hits": hits,
         "took_ms": round((time.perf_counter() - started) * 1000, 1),
@@ -145,12 +149,13 @@ class AnswerRequest(BaseModel):
     doc_ids: list[str] | None = Field(None, description="Only use these documents (default: all)")
     config_id: str = Field(DEFAULT_CONFIG, description="Which chunking setup to search")
     min_score: float | None = Field(None, description="Gate 1 threshold (default: ABSTAIN_MIN_SCORE or the embedder's)")
+    mode: Literal[MODES] | None = Field(None, description="vector, bm25 or hybrid (default: SEARCH_MODE, else vector)")
 
 
 @app.post("/answer", dependencies=protected)
 def answer(req: AnswerRequest):
     try:
-        return answer_question(req.question, req.k, req.doc_ids, req.config_id, req.min_score)
+        return answer_question(req.question, req.k, req.doc_ids, req.config_id, req.min_score, req.mode)
     except LLMNotConfigured as err:
         raise HTTPException(503, str(err)) from err  # 503: works once the key is added
     except LLMError as err:

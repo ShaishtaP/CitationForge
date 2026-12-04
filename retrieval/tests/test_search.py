@@ -84,3 +84,44 @@ def test_empty_store_returns_no_hits():
 def test_search_rejects_empty_query_and_bad_k():
     assert client.post("/search", json={"query": ""}).status_code == 422
     assert client.post("/search", json={"query": "x", "k": 0}).status_code == 422
+
+
+# ---- Day 17: search modes (vector, bm25, hybrid) ----
+
+@pytest.mark.parametrize("mode", ["vector", "bm25", "hybrid"])
+def test_every_mode_finds_the_right_pages(topics_pdf, mode):
+    ingest(topics_pdf, "survival")
+    for question, page in [("How long should I boil water?", 1), ("Where should I build a shelter?", 2),
+                           ("How do I signal for rescue?", 3)]:
+        body = ask(question, mode=mode)
+        assert body["mode"] == mode
+        assert body["hits"][0]["page_start"] == page, (mode, question)
+
+
+def test_score_is_always_the_cosine_similarity(topics_pdf):
+    # Gate 1 compares `score` with the threshold, so it must mean the same thing in every mode.
+    ingest(topics_pdf, "survival")
+    by_mode = {m: {h["chunk_index"]: h for h in ask("boil water shelter", mode=m, k=3)["hits"]}
+               for m in ("vector", "bm25", "hybrid")}
+    for chunk, hit in by_mode["hybrid"].items():
+        assert hit["score"] == by_mode["vector"][chunk]["score"]
+    assert all("bm25" in h and "fused" in h for h in by_mode["hybrid"].values())
+    assert all("bm25" in h and "fused" not in h for h in by_mode["bm25"].values())
+    assert all("bm25" not in h for h in by_mode["vector"].values())
+
+
+def test_hybrid_respects_document_filter(topics_pdf, make_pdf):
+    ingest(topics_pdf, "survival")
+    ingest(make_pdf([["Boil the pasta in salted water for ten minutes."]]), "cookbook")
+    hits = ask("boil water", mode="hybrid", doc_ids=["cookbook"])["hits"]
+    assert [h["doc_id"] for h in hits] == ["cookbook"]
+
+
+def test_search_mode_setting_and_validation(topics_pdf, monkeypatch):
+    ingest(topics_pdf, "survival")
+    assert ask("boil water")["mode"] == "vector"  # the default
+    monkeypatch.setenv("SEARCH_MODE", "hybrid")
+    assert ask("boil water")["mode"] == "hybrid"
+    monkeypatch.setenv("SEARCH_MODE", "nonsense")
+    assert ask("boil water")["mode"] == "vector"  # a typo in .env falls back safely
+    assert client.post("/search", json={"query": "x", "mode": "magic"}).status_code == 422

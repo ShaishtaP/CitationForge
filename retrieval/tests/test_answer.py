@@ -142,3 +142,10 @@ def test_parse_reply_accepts_code_fences():
     assert parse_reply('```json\n{"answer": "x [1]"}\n```') == {"answer": "x [1]"}
     with pytest.raises(LLMError):
         parse_reply("[1, 2]")  # JSON, but not an object
+
+
+def test_answer_reports_mode_and_gate1_uses_best_cosine_of_all_passages():
+    set_llm(FakeLLM({"answer": "Boil water for at least one minute [1].", "citations": [1], "insufficient_evidence": False}))
+    body = ask("How long should I boil water?", mode="hybrid").json()
+    assert body["search_mode"] == "hybrid"
+    assert body["top_score"] == max(p["score"] for p in body["passages"])
