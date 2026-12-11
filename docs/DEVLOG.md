@@ -460,3 +460,48 @@ cd retrieval
 - **Hybrid finds the right page more often** (93% against 83%) with the same accuracy, and it's slightly faster.
 - **Some recall misses aren't mistakes.** Facts sometimes repeat: the four Tiers are on p. 12 *and* in the glossary on p. 31, and the verification methods appear again on p. 206. The AI answered correctly from the other page, but our answer key lists one page. Day 19's citation-support check judges by what the cited text actually says, so it'll measure this more fairly.
 - **One over-cautious refusal per mode** (nist-24 / nasa-27): the right page was there, but the AI still said "not enough evidence". That's something to watch when tuning on Day 24.
+
+## Day 19: gate 3, checking that citations back their sentences (2026-12-12)
+
+**What was built**
+- **`app/support.py`:** after the AI writes an answer, a *second, larger* model (`openai/gpt-oss-120b`, also free) reads each sentence next to the passages it cites and says whether they back it. It's a different model because a model tends to agree with its own mistakes.
+  - Unsupported sentences are **removed**, and so are citations that don't help. With nothing left, the assistant abstains.
+  - If the checking model is busy, the answer is still shown, marked "not checked".
+- **The fifth metric, citation support rate:** of all the citations the AI wrote, how many back a sentence? It's counted *before* anything is removed.
+- **In the chat:** "Citations checked by a second model", or how many sentences were removed. "Why this answer?" lists them with the reason.
+- Settings: `SUPPORT_CHECK=off` turns gate 3 off; `GROQ_JUDGE_MODEL` picks another checker.
+
+**A design mistake the first full run found:** the AI often writes several sentences and puts all its citations at the very end. I first judged such a group as *one* claim, so in question nist-13 a single unsupported sentence threw away four correct ones. Now each sentence is judged on its own, and the ones that stay each show their own citations.
+
+**Dev set results (hybrid, k=5, threshold 0.6)**
+
+| | gate 3 off (4 Dec) | gate 3 on |
+|---|---|---|
+| recall@5 | 93% | 93% |
+| abstention accuracy | 98% | 98% |
+| false answers / false refusals | 0 / 1 | 0 / 1 |
+| **citation support rate** | not measured | **95%** (57 citations; 5 sentences removed) |
+| latency median / p95 | 1.4 s / 1.9 s | 2.3 s / 6.2 s |
+| tokens per question | about 1,550 | about 2,330 |
+
+So gate 3 costs about a second and half as many tokens again, and it removed 5 sentences their pages didn't fully back. It's strict: it removes a true sentence if the *cited* page doesn't say it. The verdicts come from a model, so treat 95% as a good estimate, not proof.
+
+## Day 20: evaluation runs saved to MongoDB (2026-12-12)
+
+- **`/api/evaluations` in Express:** `POST` saves a run, `GET` lists them, `GET /:runId` returns every question. Only a caller with the shared secret (`RETRIEVAL_API_KEY`) can save; anyone can read. On a live site with no secret set, saving is refused.
+- **`cli_eval.py --save`** saves a run when it finishes, and **`--upload FILE...`** saves reports you already have. The file name is the run's id, so sending one twice updates it.
+- The two 4 Dec runs and the new one are in Atlas.
+
+## Day 21: catch-up (2026-12-12)
+
+- README now covers the search modes, gate 3 and the evaluation.
+- **Groq's free tier also has a daily limit: 200,000 tokens per model**, which is about two full dev runs. Today's runs reached it. The chat now says how long to wait ("in about 12 minutes"), and the evaluation says it's waiting instead of looking stuck. **Plan Day 24 around this:** at most two full runs a day.
+
+## Days 22–23: the evaluation screen (2026-12-12)
+
+- **Compare settings:** tick up to three runs; the best value in each row is marked. Ties and one-question differences are explained, so nobody reads too much into them.
+- **At a glance:** bar charts in plain HTML and CSS, so there's no chart library to learn. Quality and time are separate charts because they don't share a scale. Colours were checked for colour-blind readers in the light and dark themes.
+- **Question by question:** opens on the questions worth a look, worst first. Each shows what happened and why, the reply, the answer key, the pages search found, and gate 3's verdict on each sentence.
+- The logic (which run is best, what went wrong) is in `client/src/evaluation.js`, with its own tests.
+
+**Try it:** start the server and the client, then open http://localhost:5173/#evaluation

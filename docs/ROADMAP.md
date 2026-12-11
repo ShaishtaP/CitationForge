@@ -47,15 +47,15 @@ Things only you can do: creating accounts, passwords, API keys, downloads. The d
 - [x] **Day 16 (Wed 2 Dec):** Write about 25 tricky unanswerable questions; split into dev and test sets, then freeze the test set. *Done when:* the question set is final. *(Done 30 Nov: 30 unanswerable questions; dev 44 / test 43; the test set is locked by a fingerprint test.)*
 - [x] **Day 17 (Thu 3 Dec):** Hybrid retrieval (BM25 + vectors) as a setting. *Done when:* both retrieval modes work. *(Done 4 Dec: `mode` = vector / bm25 / hybrid (RRF). On the dev set, recall@5 was vector 83%, BM25 90%, hybrid 93%. The default stays vector until Day 24.)*
 - [x] **Day 18 (Fri 4 Dec):** Evaluation runner: recall@k, abstention accuracy, latency, tokens. *Done when:* first real numbers. *(Done 4 Dec: `cli_eval.py`. Dev set with vector: recall@5 83%, abstention accuracy 98%; hybrid: recall@5 93%, 98%.)*
-- [ ] **Day 19 (Sat 5 Dec):** Citation support check (gate 3) and citation support rate. *Done when:* all 5 metrics work.
-- [ ] **Day 20 (Sun 6 Dec):** Save evaluation runs to MongoDB through Express. *Done when:* runs are stored.
-- [ ] **Day 21 (Mon 7 Dec):** Catch-up.
+- [x] **Day 19 (Sat 5 Dec):** Citation support check (gate 3) and citation support rate. *Done when:* all 5 metrics work. *(Done 12 Dec: a second model checks every sentence. Dev set, hybrid: 95% of citations back their sentence, with accuracy unchanged at 98%.)*
+- [x] **Day 20 (Sun 6 Dec):** Save evaluation runs to MongoDB through Express. *Done when:* runs are stored. *(Done 12 Dec: `cli_eval.py --save` / `--upload`; three runs are in Atlas.)*
+- [x] **Day 21 (Mon 7 Dec):** Catch-up. *(Done 12 Dec: README updated; clearer messages at Groq's daily limit of 200,000 tokens per model, about two full evaluation runs.)*
 
 ## Week 4: Evaluation screen and polish
 
-- [ ] **Day 22 (Tue 8 Dec):** React evaluation screen comparing settings side by side. *Done when:* a comparison table shows in the browser.
-- [ ] **Day 23 (Wed 9 Dec):** Charts and per-question drill-down. *Done when:* you can see which questions failed and why.
-- [ ] **Day 24 (Thu 10 Dec):** Tune on the dev set, then run the test set once. *Done when:* final numbers recorded.
+- [x] **Day 22 (Tue 8 Dec):** React evaluation screen comparing settings side by side. *Done when:* a comparison table shows in the browser. *(Done 12 Dec: the Evaluation tab.)*
+- [x] **Day 23 (Wed 9 Dec):** Charts and per-question drill-down. *Done when:* you can see which questions failed and why. *(Done 12 Dec, checked in the browser on desktop and phone sizes.)*
+- [ ] **Day 24 (Thu 10 Dec):** Tune on the dev set, then run the test set once. At most two full runs a day fit Groq's free limit. *Done when:* final numbers recorded.
 - [ ] **Day 25 (Fri 11 Dec):** Polish: loading states, errors, mobile layout, upload limits, preloaded manuals. *Done when:* the demo feels finished.
 - [ ] **Day 26 (Sat 12 Dec):** README with architecture diagram, metrics table and GIF; make the repo public. *Done when:* the repo is recruiter-ready.
 - [ ] **Day 27 (Sun 13 Dec):** Resume bullets and a final live check. *Done when:* done!
