@@ -1,11 +1,13 @@
 """The evaluation runner: ask every question in a set and mark the replies against the answer key.
 
-For each question we run the real pipeline (search -> gate 1 -> LLM -> gate 2 -> citation check)
+For each question we run the real pipeline (search -> gate 1 -> LLM -> gate 2 -> gate 3)
 and record what happened. Then we score:
 
 - recall@k (answerable questions): did a passage from the right page reach the LLM?
 - abstention accuracy (all questions): answered the answerable ones, refused the unanswerable ones?
   Split into "answered when it should" (coverage) and "refused when it should".
+- citation support rate (gate 3): of all the citations the LLM wrote, how many point to a passage
+  that really backs their sentence? Counted before unsupported ones are removed.
 - latency: how long each question took (median and 95th percentile; p95 = the slow tail).
 - tokens and estimated cost: Groq's free tier costs nothing, so the cost uses example prices you
   can set (EVAL_PRICE_IN / EVAL_PRICE_OUT, US dollars per million tokens) to show what it would
@@ -60,7 +62,11 @@ def run_questions(questions: list[dict], settings: dict, ask: Ask = answer_quest
             reply, error = None, str(err)
         row = {
             "id": q["id"],
+            "question": q["question"],
             "doc": q["doc"],
+            # The answer key, so a report can be read on its own later.
+            "expected_pages": q.get("pages", []),
+            "expected_facts": q.get("facts", []),
             "answerable": q["answerable"],
             "kind": q.get("type") if q["answerable"] else q.get("kind"),
             "error": error,
@@ -73,6 +79,9 @@ def run_questions(questions: list[dict], settings: dict, ask: Ask = answer_quest
                 answer=reply["answer"],
                 top_score=reply["top_score"],
                 found_page=page_found(q, reply["passages"]) if q["answerable"] else None,
+                passage_pages=[[p["doc_id"], p["page_start"], p["page_end"]] for p in reply["passages"]],
+                support=reply.get("support"),
+                model=reply.get("model"),
                 cited_pages=[[c["page_start"], c["page_end"]] for c in reply["citations"]],
                 prompt_tokens=reply["usage"]["prompt_tokens"],
                 completion_tokens=reply["usage"]["completion_tokens"],
@@ -107,6 +116,9 @@ def summarise(results: list[dict]) -> dict:
     totals = [r["latency_ms"]["total"] for r in ok]
     prompt = sum(r["prompt_tokens"] for r in ok)
     completion = sum(r["completion_tokens"] for r in ok)
+    # Only answers gate 3 really checked count towards the support rate.
+    checked = [r["support"] for r in ok if (r.get("support") or {}).get("status") == "checked"]
+    citations = sum(s["citations_total"] for s in checked)
     price_in = float(os.getenv("EVAL_PRICE_IN", "0.10"))  # example paid prices, $ per million tokens
     price_out = float(os.getenv("EVAL_PRICE_OUT", "0.50"))
 
@@ -120,6 +132,10 @@ def summarise(results: list[dict]) -> dict:
         "false_refusals": len(answerable) - answered_right,  # refused although the answer was there
         "false_answers": len(unanswerable) - refused_right,  # answered although it shouldn't have
         "refusal_reasons": dict(Counter(r["abstain_reason"] for r in ok if r["abstained"])),
+        "citation_support_rate": _percent(sum(s["citations_supported"] for s in checked), citations),
+        "citations_checked": citations,
+        "claims_removed": sum(not c["supported"] for s in checked for c in s["claims"]),
+        "support_check_failures": sum((r.get("support") or {}).get("status") == "failed" for r in ok),
         "latency_ms": {
             "median": _percentile(totals, 50),
             "p95": _percentile(totals, 95),

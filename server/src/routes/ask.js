@@ -30,6 +30,11 @@ function toMessage(reply, conversationId, titles) {
     abstainReason: reply.abstain_reason,
     citations: reply.citations.map((c) => toPassage(c, titles)),
     passages: reply.passages.map((p) => toPassage(p, titles)),
+    support: reply.support && {
+      status: reply.support.status,
+      model: reply.support.model,
+      claims: reply.support.claims,
+    },
     topScore: reply.top_score,
     minScore: reply.min_score,
     model: reply.model,

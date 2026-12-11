@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { abstainLabel, formatPages, splitCitations } from '../utils.js'
+import { abstainLabel, formatPages, splitCitations, supportNote } from '../utils.js'
 
 // One answer: text with clickable [n] citations, the cited sources, and a "why" panel.
 export default function AnswerCard({ message }) {
@@ -16,6 +16,8 @@ export default function AnswerCard({ message }) {
       </div>
     )
   }
+
+  const note = supportNote(message.support)
 
   return (
     <div className="answer">
@@ -36,6 +38,12 @@ export default function AnswerCard({ message }) {
           ),
         )}
       </p>
+
+      {note && (
+        <p className={`small ${note.ok ? 'check-ok' : 'check-warn'}`}>
+          <span aria-hidden="true">{note.ok ? '✓' : '!'}</span> {note.text}
+        </p>
+      )}
 
       <div className="sources">
         {message.citations.map((c) => (
@@ -94,11 +102,31 @@ function WhyPanel({ message }) {
         ))}
       </ol>
 
+      <RemovedClaims support={message.support} />
+
       <p className="muted small">
         {message.model ? `${message.model} · ` : 'No AI call (stopped at gate 1) · '}
         {message.usage.promptTokens + message.usage.completionTokens} tokens ·{' '}
         {Math.round(message.latencyMs.total)} ms
       </p>
     </details>
+  )
+}
+
+// Day 19: sentences gate 3 took out, with the checking model's reason, so nothing is hidden.
+function RemovedClaims({ support }) {
+  const removed = support?.claims?.filter((c) => !c.supported) ?? []
+  if (removed.length === 0) return null
+  return (
+    <div className="removed">
+      <strong className="small">Removed by the citation check</strong>
+      <ul>
+        {removed.map((c) => (
+          <li key={c.text} className="small">
+            <s>{c.text}</s> <span className="muted">{c.reason}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

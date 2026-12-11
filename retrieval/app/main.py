@@ -150,12 +150,14 @@ class AnswerRequest(BaseModel):
     config_id: str = Field(DEFAULT_CONFIG, description="Which chunking setup to search")
     min_score: float | None = Field(None, description="Gate 1 threshold (default: ABSTAIN_MIN_SCORE or the embedder's)")
     mode: Literal[MODES] | None = Field(None, description="vector, bm25 or hybrid (default: SEARCH_MODE, else vector)")
+    check_support: bool | None = Field(None, description="Gate 3 on or off (default: SUPPORT_CHECK, else on)")
 
 
 @app.post("/answer", dependencies=protected)
 def answer(req: AnswerRequest):
     try:
-        return answer_question(req.question, req.k, req.doc_ids, req.config_id, req.min_score, req.mode)
+        return answer_question(req.question, req.k, req.doc_ids, req.config_id, req.min_score, req.mode,
+                               req.check_support)
     except LLMNotConfigured as err:
         raise HTTPException(503, str(err)) from err  # 503: works once the key is added
     except LLMError as err:

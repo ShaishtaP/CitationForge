@@ -46,8 +46,24 @@ const ABSTAIN_LABELS = {
   low_retrieval_score: 'Nothing relevant found (gate 1: search score too low)',
   insufficient_evidence: 'Passages not enough (gate 2: the AI found no support)',
   no_valid_citations: 'Answer had no valid citations',
+  unsupported_citations: "Cited pages didn't back the answer (gate 3)",
 }
 
 export function abstainLabel(reason) {
   return ABSTAIN_LABELS[reason] ?? reason
+}
+
+// Gate 3 in words, for under an answer. Returns null when there's nothing to say
+// (older answers saved before gate 3 existed, or the check is switched off).
+export function supportNote(support) {
+  if (support?.status === 'failed') {
+    return { ok: false, text: 'Citations not checked: the checking model was busy.' }
+  }
+  if (support?.status !== 'checked') return null
+  const removed = support.claims.filter((c) => !c.supported).length
+  if (removed === 0) return { ok: true, text: 'Citations checked by a second model.' }
+  return {
+    ok: true,
+    text: `Citations checked: ${removed} ${removed === 1 ? 'sentence' : 'sentences'} removed because the cited pages didn't back ${removed === 1 ? 'it' : 'them'}.`,
+  }
 }

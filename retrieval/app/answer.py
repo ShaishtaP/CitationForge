@@ -8,7 +8,8 @@ Steps:
 3. Ask the LLM with the chunks numbered [1]..[k]; it must answer only from them, in JSON.
 4. Gate 2: if the LLM says the passages are not enough, abstain.
 5. Keep only citations that point to a real passage; with none left, abstain.
-(Gate 3, checking that each citation really supports its sentence, comes on Day 19.)
+6. Gate 3: a second model checks that each citation supports its sentence. Unsupported
+   sentences are removed; with nothing left, abstain. (See support.py.)
 """
 
 import json
@@ -17,8 +18,10 @@ import re
 import time
 
 from .embeddings import get_embedder
-from .llm import LLMError, get_llm
+from .llm import LLMError, get_judge, get_llm
 from .search import DEFAULT_CONFIG, default_mode, search
+from .support import check_support as run_support_check
+from .support import support_check_default
 
 SYSTEM_PROMPT = """You answer questions about documents using ONLY the numbered passages you are given.
 
@@ -38,6 +41,7 @@ ABSTAIN_MESSAGES = {
     "low_retrieval_score": "I couldn't find anything in the documents about this, so I won't guess.",
     "insufficient_evidence": "The closest passages don't contain enough to answer this, so I won't guess.",
     "no_valid_citations": "I couldn't back an answer with the documents, so I won't guess.",
+    "unsupported_citations": "I drafted an answer, but the cited pages didn't back it up, so I won't guess.",
 }
 
 _CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")  # [2], [1, 3]
@@ -102,10 +106,12 @@ def answer_question(
     config: str = DEFAULT_CONFIG,
     min_score: float | None = None,
     mode: str | None = None,
+    check_support: bool | None = None,
 ) -> dict:
     started = time.perf_counter()
     min_score = min_score_default() if min_score is None else min_score
     mode = mode or default_mode()
+    check_support = support_check_default() if check_support is None else check_support
     hits = search(question, k, config, doc_ids, mode)
     retrieval_ms = (time.perf_counter() - started) * 1000
     # The best meaning match among the passages. In bm25/hybrid mode the first passage isn't
@@ -124,8 +130,12 @@ def answer_question(
         "embedding_model": get_embedder().name,
         "search_mode": mode,
         "model": None,
-        "usage": {"prompt_tokens": 0, "completion_tokens": 0},
-        "latency_ms": {"retrieval": round(retrieval_ms, 1), "llm": 0.0, "total": 0.0},
+        # What gate 3 found. status: off, not_needed (refused before gate 3), checked, or failed
+        # (the judge was unreachable: the answer is shown, marked as unchecked).
+        "support": {"status": "not_needed" if check_support else "off", "claims": [], "model": None,
+                    "citations_total": 0, "citations_supported": 0},
+        "usage": {"prompt_tokens": 0, "completion_tokens": 0},  # both models together
+        "latency_ms": {"retrieval": round(retrieval_ms, 1), "llm": 0.0, "support": 0.0, "total": 0.0},
     }
 
     def finish(abstain_reason: str | None = None) -> dict:
@@ -163,6 +173,25 @@ def answer_question(
             answer = answer.rstrip() + " " + "".join(f"[{n}]" for n in cited)
     if not cited:
         return finish("no_valid_citations")
+
+    # Gate 3: do the cited passages really say this?
+    judge = get_judge() if check_support else None
+    if judge:
+        support_started = time.perf_counter()
+        try:
+            checked = run_support_check(answer, hits, judge)
+        except LLMError as err:
+            # A busy judge shouldn't lose a good answer, but the user is told it's unchecked.
+            result["support"].update(status="failed", error=str(err))
+        else:
+            answer = checked.pop("answer")
+            for key, tokens in checked.pop("usage").items():
+                result["usage"][key] += tokens
+            result["support"].update(status="checked", **checked)
+            _, cited = clean_citations(answer, len(hits))
+        result["latency_ms"]["support"] = round((time.perf_counter() - support_started) * 1000, 1)
+        if not cited:
+            return finish("unsupported_citations")
 
     result["answer"] = answer
     result["citations"] = [

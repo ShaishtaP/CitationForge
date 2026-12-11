@@ -337,3 +337,8 @@ h1 {
 }
 
 .ask button:disabled { opacity: 0.5; cursor: default; }
+
+/* Day 19: result of the citation check (gate 3) */
+.check-ok { color: var(--muted); }
+.check-warn { color: #d97706; }
+.removed ul { margin: 6px 0 10px; padding-left: 18px; }

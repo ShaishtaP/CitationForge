@@ -16,6 +16,12 @@ const passageSchema = new mongoose.Schema(
   { _id: false } // no separate id needed for these small sub-records
 );
 
+// Gate 3's verdict on one sentence of the answer.
+const claimSchema = new mongoose.Schema(
+  { text: String, citations: [Number], supporting: [Number], supported: Boolean, reason: String },
+  { _id: false }
+);
+
 const chatMessageSchema = new mongoose.Schema(
   {
     // Groups messages into one chat; the browser keeps it and sends it with each question.
@@ -26,6 +32,8 @@ const chatMessageSchema = new mongoose.Schema(
     abstainReason: { type: String, default: null }, // e.g. "low_retrieval_score"
     citations: [passageSchema], // only the passages the answer cites
     passages: [passageSchema], // everything the LLM saw, for the "why" panel
+    // Gate 3: did a second model confirm the citations? status: checked, failed, off, not_needed.
+    support: { status: String, model: String, claims: [claimSchema] },
     topScore: Number,
     minScore: Number,
     model: String,

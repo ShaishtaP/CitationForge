@@ -3,6 +3,7 @@
     .venv\\Scripts\\python cli_eval.py                    # dev set, current settings
     .venv\\Scripts\\python cli_eval.py --mode hybrid      # compare a setting
     .venv\\Scripts\\python cli_eval.py --limit 5          # quick try on 5 questions
+    .venv\\Scripts\\python cli_eval.py --no-support    # without gate 3, to see what it changes
 
 The manuals are loaded into memory (never into your Atlas database), so evaluation can't mix
 with real uploads. Their vectors are cached in eval/.cache, so only the first run waits about a
@@ -68,6 +69,8 @@ def print_summary(s: dict, settings: dict) -> None:
     print(f"  abstention accuracy        {pct(s['abstention_accuracy'])}")
     print(f"    answered when answerable {pct(s['answered_when_answerable'])}  (false refusals: {s['false_refusals']})")
     print(f"    refused when unanswerable {pct(s['refused_when_unanswerable'])} (false answers: {s['false_answers']})")
+    print(f"  citation support rate      {pct(s['citation_support_rate'])}  ({s['citations_checked']} citations checked,"
+          f" {s['claims_removed']} claims removed, {s['support_check_failures']} checks failed)")
     print(f"  refusal reasons            {s['refusal_reasons']}")
     print(f"  latency                    median {s['latency_ms']['median']} ms, p95 {s['latency_ms']['p95']} ms")
     print(f"  tokens                     {s['tokens']['prompt']} in + {s['tokens']['completion']} out"
@@ -82,6 +85,7 @@ def main() -> int:
     parser.add_argument("--mode", choices=MODES, default=None, help="search mode (default: SEARCH_MODE)")
     parser.add_argument("--k", type=int, default=5, help="passages the LLM sees")
     parser.add_argument("--min-score", type=float, default=None, help="gate 1 threshold")
+    parser.add_argument("--no-support", action="store_true", help="turn gate 3 (citation check) off")
     parser.add_argument("--limit", type=int, default=None, help="only the first N questions (quick try)")
     parser.add_argument("--i-am-done-tuning", action="store_true", help="required for --split test")
     args = parser.parse_args()
@@ -101,6 +105,7 @@ def main() -> int:
         "k": args.k,
         "mode": args.mode or default_mode(),
         "min_score": args.min_score if args.min_score is not None else min_score_default(),
+        "check_support": not args.no_support,
     }
     started = time.perf_counter()
     results = run_questions(questions, settings, progress=print)

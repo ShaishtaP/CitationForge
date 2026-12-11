@@ -16,6 +16,11 @@ const PYTHON_REPLY = {
     { n: 1, doc_id: "abc", page_start: 3, page_end: 3, score: 0.81, text: "Boil water for one minute." },
     { n: 2, doc_id: "zzz", page_start: 9, page_end: 10, score: 0.52, text: "Other text." },
   ],
+  support: {
+    status: "checked",
+    model: "openai/gpt-oss-120b",
+    claims: [{ text: "Boil water for at least one minute [1].", citations: [1], supporting: [1], supported: true }],
+  },
   top_score: 0.81,
   min_score: 0.6,
   model: "openai/gpt-oss-20b",
@@ -77,6 +82,8 @@ test("asks Python and returns a camelCase answer with titles, saved to history",
     assert.equal(body.citations[0].title, "Survival Manual"); // id -> title
     assert.equal(body.citations[0].pageStart, 3);
     assert.equal(body.passages[1].title, "zzz"); // unknown document: falls back to the id
+    assert.equal(body.support.status, "checked"); // gate 3's verdict reaches the browser
+    assert.equal(body.support.claims[0].supported, true);
     assert.equal(body.usage.promptTokens, 900);
     assert.equal(body.latencyMs.total, 424);
     assert.ok(body.conversationId); // a new chat got an id

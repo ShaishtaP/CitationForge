@@ -6,6 +6,9 @@ LLM_PROVIDER picks one (in .env):
 
 Model names change often (Groq retired its Llama 3 models in August 2026), so they're
 settings, not code. Both are asked for JSON output so the answer is easy to read back.
+
+Gate 3 uses a second model as a judge: GROQ_JUDGE_MODEL (default openai/gpt-oss-120b) or
+GEMINI_JUDGE_MODEL (default: the same Gemini model). On Groq each model has its own free limits.
 """
 
 import os
@@ -118,6 +121,17 @@ class GeminiLLM:
 
 
 _override = None
+_judge_override = None
+
+
+def get_judge():
+    """The model that checks citations (gate 3). None in tests that use a fake LLM but no judge."""
+    if _override is not None:
+        return _judge_override
+    llm = get_llm()
+    if isinstance(llm, GroqLLM):
+        return GroqLLM(llm.api_key, os.getenv("GROQ_JUDGE_MODEL") or "openai/gpt-oss-120b")
+    return GeminiLLM(llm.api_key, os.getenv("GEMINI_JUDGE_MODEL") or llm.model)
 
 
 def get_llm():
@@ -138,10 +152,10 @@ def get_llm():
     raise LLMNotConfigured(f"LLM_PROVIDER must be groq or gemini, not '{provider}'.")
 
 
-def set_llm(llm) -> None:
-    """Use a fake LLM (tests). None goes back to the one chosen in .env."""
-    global _override
-    _override = llm
+def set_llm(llm, judge=None) -> None:
+    """Use a fake LLM, and optionally a fake judge (tests). None goes back to .env."""
+    global _override, _judge_override
+    _override, _judge_override = llm, judge
 
 
 def llm_status() -> str:

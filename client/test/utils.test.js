@@ -8,6 +8,7 @@ import {
   formatPages,
   MAX_UPLOAD_BYTES,
   splitCitations,
+  supportNote,
 } from '../src/utils.js'
 
 // A plain object is enough: checkPdfFile only reads name, type and size.
@@ -60,4 +61,14 @@ test('formats page ranges', () => {
 test('explains abstain reasons in words', () => {
   assert.match(abstainLabel('low_retrieval_score'), /gate 1/)
   assert.equal(abstainLabel('something_new'), 'something_new')
+})
+
+test('explains the citation check (gate 3)', () => {
+  const claim = (supported) => ({ text: 'x', supported })
+  assert.equal(supportNote(undefined), null) // answers saved before gate 3
+  assert.equal(supportNote({ status: 'off' }), null)
+  assert.equal(supportNote({ status: 'failed', claims: [] }).ok, false)
+  assert.match(supportNote({ status: 'checked', claims: [claim(true)] }).text, /second model/)
+  assert.match(supportNote({ status: 'checked', claims: [claim(true), claim(false)] }).text, /1 sentence removed/)
+  assert.match(supportNote({ status: 'checked', claims: [claim(false), claim(false)] }).text, /2 sentences removed/)
 })
