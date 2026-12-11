@@ -114,6 +114,24 @@ def test_groq_rate_limit_carries_the_wait_time(monkeypatch):
     with pytest.raises(LLMRateLimited) as err:
         GroqLLM("k", "m").complete("s", "u")
     assert err.value.retry_after == 12
+    assert "in a minute" in str(err.value)
+
+
+def test_a_daily_limit_says_how_long_to_wait(monkeypatch):
+    monkeypatch.setattr(llm_module.httpx, "post", lambda *a, **kw: httpx.Response(429, headers={"retry-after": "666"}, json={}))
+    with pytest.raises(LLMRateLimited, match="in about 12 minutes"):
+        GroqLLM("k", "m").complete("s", "u")
+    lines = []
+    replies = iter([LLMRateLimited("limit", 666), REPLIES["Q1?"]])
+
+    def ask(question, **settings):
+        reply = next(replies)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    run_questions(QUESTIONS[:1], {}, ask=ask, sleep=lambda s: None, progress=lines.append)
+    assert "waiting 11 min" in lines[0]
 
 
 def test_cli_refuses_the_frozen_test_set(monkeypatch, capsys):

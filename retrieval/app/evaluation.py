@@ -37,7 +37,8 @@ def page_found(question: dict, passages: list[dict]) -> bool:
     )
 
 
-def _ask_with_retries(ask: Ask, question: str, settings: dict, sleep=time.sleep, tries: int = 5) -> dict:
+def _ask_with_retries(ask: Ask, question: str, settings: dict, sleep=time.sleep, tries: int = 5,
+                      progress: Callable[[str], None] | None = None) -> dict:
     """Free tiers allow only so many requests a minute: on a rate limit, wait and try again."""
     for attempt in range(tries):
         try:
@@ -45,7 +46,10 @@ def _ask_with_retries(ask: Ask, question: str, settings: dict, sleep=time.sleep,
         except LLMRateLimited as err:
             if attempt == tries - 1:
                 raise
-            sleep(max(err.retry_after, 5 * 2**attempt))  # what the provider asked, or 5, 10, 20... s
+            wait = max(err.retry_after, 5 * 2**attempt)  # what the provider asked, or 5, 10, 20... s
+            if progress and wait > 60:  # a long silence would look like a crash
+                progress(f"  waiting {wait / 60:.0f} min: probably the free daily token limit")
+            sleep(wait)
     raise AssertionError("unreachable")
 
 
@@ -56,7 +60,7 @@ def run_questions(questions: list[dict], settings: dict, ask: Ask = answer_quest
     for n, q in enumerate(questions, start=1):
         started = time.perf_counter()
         try:
-            reply = _ask_with_retries(ask, q["question"], settings, sleep)
+            reply = _ask_with_retries(ask, q["question"], settings, sleep, progress=progress)
             error = None
         except LLMError as err:  # an outage shouldn't throw away the whole run
             reply, error = None, str(err)

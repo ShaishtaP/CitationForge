@@ -11,6 +11,7 @@ Gate 3 uses a second model as a judge: GROQ_JUDGE_MODEL (default openai/gpt-oss-
 GEMINI_JUDGE_MODEL (default: the same Gemini model). On Groq each model has its own free limits.
 """
 
+import math
 import os
 from dataclasses import dataclass
 
@@ -53,7 +54,9 @@ def _post(url: str, headers: dict, payload: dict, provider: str) -> dict:
             wait = float(res.headers.get("retry-after", 0))
         except ValueError:
             wait = 0.0
-        raise LLMRateLimited(f"{provider} free-tier rate limit reached. Wait a minute and try again.", wait)
+        # Per-minute limits clear in seconds; daily ones can take many minutes. Say which it is.
+        when = f"in about {math.ceil(wait / 60)} minutes" if wait > 90 else "in a minute"
+        raise LLMRateLimited(f"{provider} free-tier rate limit reached. Try again {when}.", wait)
     if res.status_code in (401, 403):
         raise LLMError(f"{provider} rejected the API key. Check it in retrieval/.env.")
     if res.status_code >= 400:
