@@ -2,7 +2,7 @@
 
 A document assistant that answers with evidence and abstains when support is missing.
 
-> Status: upload PDFs, then ask questions in the browser. Answers cite their pages, and the assistant abstains when the documents don't support an answer (with a panel showing why). Evaluation comes next.
+> Status: upload PDFs, then ask questions in the browser. Answers cite their pages, and the assistant abstains when the documents don't support an answer (with a panel showing why). An evaluation screen compares settings and shows which questions failed and why.
 
 ## Project structure
 
@@ -10,7 +10,8 @@ A document assistant that answers with evidence and abstains when support is mis
 CitationForge/
 ├── client/               React app (Vite)
 │   ├── src/App.jsx       Main page (server status, upload form, documents list)
-│   ├── src/components/   ChatPanel.jsx, AnswerCard.jsx, UploadForm.jsx, DocumentList.jsx
+│   ├── src/components/   Chat, upload, documents list, and the evaluation screen
+│   ├── src/evaluation.js Evaluation logic: metrics, best run, what went wrong
 │   ├── src/api.js        All calls to the backend
 │   ├── src/utils.js      Small helpers (PDF check, file sizes)
 │   ├── test/             node:test tests (npm test)
@@ -19,8 +20,8 @@ CitationForge/
 │   ├── src/index.js      Server entry point (starts the app)
 │   ├── src/app.js        Builds the app: middleware, routes, error handling
 │   ├── src/db.js         MongoDB connection (Mongoose)
-│   ├── src/models/       Database models (Document, ChatMessage)
-│   ├── src/routes/       One file per group of API routes (health, documents, ask)
+│   ├── src/models/       Database models (Document, ChatMessage, EvaluationRun)
+│   ├── src/routes/       One file per group of API routes (health, documents, ask, evaluations)
 │   ├── src/services/     Calls to the Python service
 │   └── test/             node:test tests (npm test)
 ├── retrieval/            Python service (FastAPI)
@@ -29,11 +30,14 @@ CitationForge/
 │   ├── app/chunking.py   Chunking strategies (fixed, paragraph)
 │   ├── app/embeddings.py Text -> vectors (bge-small-en-v1.5, or a word-matching fallback)
 │   ├── app/storage.py    Keeps chunks + vectors (MongoDB, or memory without a database)
-│   ├── app/search.py     Finds the best chunks for a question (cosine similarity, NumPy)
+│   ├── app/search.py     Finds the best chunks for a question (vector, BM25 or hybrid)
+│   ├── app/bm25.py       Keyword search index (NumPy)
 │   ├── app/llm.py        Calls a free LLM (Groq or Gemini) over HTTP
 │   ├── app/answer.py     Cited answers + abstention gates
+│   ├── app/support.py    Gate 3: do the citations back each sentence?
 │   ├── app/main.py       API: /health, /ingest, /search, /answer, /reembed
 │   ├── app/questions.py  Loads and checks the evaluation question set
+│   ├── app/evaluation.py Runs the questions and scores them (cli_eval.py starts it)
 │   ├── eval/             Evaluation questions with their answer pages (the answer key)
 │   ├── Dockerfile        Container for Hugging Face Spaces
 │   ├── cli.py            Try chunking a PDF from the terminal
@@ -117,19 +121,48 @@ curl -X POST http://localhost:8000/search -H "Content-Type: application/json" \
 
 The real model needs Python 3.12 (its engine, onnxruntime, has no Python 3.15 build yet), so create `.venv` with `py -3.12 -m venv .venv`. Without it, a word-matching fallback keeps everything running, with weaker results. After switching models, `POST /reembed` updates stored vectors.
 
+Three search modes, set with `SEARCH_MODE` in `retrieval/.env` or per request (`"mode": "hybrid"`):
+
+| Mode | Finds | Good at |
+| --- | --- | --- |
+| `vector` (default) | passages with a similar *meaning* | questions in your own words |
+| `bm25` | passages with the same *words*, rare words counting more | exact names and codes like "NPR 7123.1" |
+| `hybrid` | both lists, merged by rank (reciprocal rank fusion) | a bit of everything |
+
 ## Answers with citations, or abstention
 
-`POST /answer` (Python) and `POST /api/ask` (Express, which also saves chat history) answer a question in five steps:
+`POST /answer` (Python) and `POST /api/ask` (Express, which also saves chat history) answer a question in six steps:
 
 1. **Search** for the 5 best chunks.
 2. **Gate 1:** if the best chunk scores below the threshold, abstain *without calling the LLM*.
 3. **Ask the LLM** with the chunks numbered `[1]`–`[5]`; it must use only them, cite every sentence, and reply in JSON.
 4. **Gate 2:** if the LLM reports insufficient evidence, abstain.
 5. **Check citations:** drop any `[n]` that points to no passage; with none left, abstain.
+6. **Gate 3:** a second, larger model checks each sentence against the passages it cites. Unsupported sentences are removed, and the chat says so; with nothing left, abstain. If that model is busy, the answer is shown marked "not checked".
 
 The chat shows each `[n]` as a button that highlights its source (document, pages, snippet), and a "Why this answer?" panel with the best score against the threshold, every passage the LLM saw, tokens and latency.
 
-LLM settings live in `retrieval/.env`: `LLM_PROVIDER=groq` (default, `openai/gpt-oss-20b`) or `gemini` (`gemini-3.8-flash`), each with its free API key.
+LLM settings live in `retrieval/.env`: `LLM_PROVIDER=groq` (default, `openai/gpt-oss-20b`) or `gemini` (`gemini-3.8-flash`), each with its free API key. Gate 3 uses `GROQ_JUDGE_MODEL` (default `openai/gpt-oss-120b`); `SUPPORT_CHECK=off` turns it off.
+
+## Evaluation
+
+87 questions about two public-domain manuals: 57 they answer (each with its page and a word-for-word fact) and 30 they don't. They're split into a *dev* set for tuning and a frozen *test* set that runs once, at the end.
+
+| Metric | Question it answers |
+| --- | --- |
+| Recall@k | Did a passage from the right page reach the LLM? |
+| Abstention accuracy | Did it answer what it could and refuse what it couldn't? |
+| Citation support rate | Do the citations back their sentences? (Judged by the second model.) |
+| Latency | How long does a question take: typical (median) and slow (p95)? |
+| Tokens and cost | $0 on the free tier; also estimated at example paid prices |
+
+```bash
+cd retrieval
+python cli_eval.py --mode hybrid --save     # run the dev set and save it to MongoDB (Express must be running)
+python cli_eval.py --upload eval/runs/*.json # save runs you already have
+```
+
+Then open http://localhost:5173/#evaluation to compare runs side by side and see each question's outcome. Saving needs the shared `RETRIEVAL_API_KEY` once the site is live; set `SERVER_URL` to send runs to the live server.
 
 ## Free hosting plan
 

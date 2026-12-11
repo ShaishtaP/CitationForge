@@ -9,7 +9,7 @@ from test_answer import CONFIG, FakeLLM, survival_manual  # noqa: F401 (a fixtur
 from app.evaluation import run_questions, summarise
 from app.llm import GroqLLM, LLMError, LLMRateLimited, get_judge, set_llm
 from app.main import app
-from app.support import build_judge_prompt, keep_supported, read_verdicts, split_claims
+from app.support import build_judge_prompt, count_citations, keep_supported, read_verdicts, split_claims
 
 client = TestClient(app)
 QUESTION = "How long should I boil water?"
@@ -29,16 +29,27 @@ def ask_with(answer: str, claims, **extra) -> dict:
     [
         ("Boil it [1]. Build high [2].", [("Boil it [1].", [1]), (" Build high [2].", [2])]),
         ("Boil it. [1] Build high. [2][3]", [("Boil it. [1]", [1]), (" Build high. [2][3]", [2, 3])]),
-        # A sentence without a citation joins the next cited one; a trailing one joins the last.
-        ("Two things. Boil it [1]. Done.", [("Two things. Boil it [1]. Done.", [1])]),
+        # Sentences without their own citation share the next one; at the very end, the last one.
+        ("First. Second [1]. Third.", [("First.", [1]), (" Second [1].", [1]), (" Third.", [1])]),
+        # Not every dot ends a sentence.
         ("Uses methods, e.g. NASA ones [1].", [("Uses methods, e.g. NASA ones [1].", [1])]),
-        ("- Boil it [1]\n- Build high [2]", [("- Boil it [1]", [1]), ("\n- Build high [2]", [2])]),
+        ("See NPR 7123.1 Rev. C [1].", [("See NPR 7123.1 Rev. C [1].", [1])]),
+        ("Steps:\n1. Boil\n2. Cool [2]", [("Steps:\n1. Boil", [2]), ("\n2. Cool [2]", [2])]),
     ],
 )
 def test_split_claims(answer, expected):
     claims = split_claims(answer)
     assert [(c["text"], c["citations"]) for c in claims] == expected
     assert "".join(c["text"] for c in claims) == answer  # nothing is lost
+
+
+def test_one_bad_sentence_does_not_remove_the_others():
+    # Seen on question nist-13: all the citations came after the last sentence.
+    claims = split_claims("True one. False one. True two. [1][3]")
+    reply = {"claims": [verdict(1, True, [1]), verdict(2, False, []), verdict(3, True, [3])]}
+    checked = read_verdicts(json.dumps(reply), claims)
+    assert keep_supported(claims, checked) == "True one. [1] True two. [3]"
+    assert count_citations(checked) == (2, 2)  # [1] and [3] each back a sentence, and count once
 
 
 def test_judge_sees_only_cited_passages():
@@ -81,7 +92,8 @@ def test_unsupported_sentence_is_dropped_from_the_answer():
 
 def test_half_supported_claim_does_not_count_towards_the_rate():
     body = ask_with("Boil water for one minute [1]. Add salt and boil [1].", [verdict(1, True, [1]), verdict(2, False, [1])])
-    assert body["support"]["citations_total"] == 2 and body["support"]["citations_supported"] == 1
+    assert body["support"]["citations_total"] == 2
+    assert body["support"]["citations_supported"] == 1
 
 
 def test_nothing_supported_abstains():
