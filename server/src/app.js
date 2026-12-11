@@ -6,8 +6,9 @@ import multer from "multer";
 import healthRouter from "./routes/health.js";
 import documentsRouter from "./routes/documents.js";
 import askRouter from "./routes/ask.js";
+import evaluationsRouter from "./routes/evaluations.js";
 
-export function createApp({ documents = documentsRouter, ask = askRouter } = {}) {
+export function createApp({ documents = documentsRouter, ask = askRouter, evaluations = evaluationsRouter } = {}) {
   const app = express();
 
   // Only allow requests from our own frontend (e.g. http://localhost:5173 in dev).
@@ -17,13 +18,16 @@ export function createApp({ documents = documentsRouter, ask = askRouter } = {})
     .map((origin) => origin.trim().replace(/\/+$/, ""));
   app.use(cors({ origin: allowedOrigins }));
 
-  // Lets us read JSON request bodies via req.body.
+  // Lets us read JSON request bodies via req.body. Evaluation reports hold every question's
+  // answer, so that route allows more than the usual 100 KB.
+  app.use("/api/evaluations", express.json({ limit: "2mb" }));
   app.use(express.json());
 
   // Every API route lives under /api.
   app.use("/api/health", healthRouter);
   app.use("/api/documents", documents);
   app.use("/api/ask", ask);
+  app.use("/api/evaluations", evaluations);
 
   // Anything else under /api that we don't handle.
   app.use("/api", (req, res) => {

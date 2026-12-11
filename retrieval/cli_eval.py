@@ -9,11 +9,16 @@ The manuals are loaded into memory (never into your Atlas database), so evaluati
 with real uploads. Their vectors are cached in eval/.cache, so only the first run waits about a
 minute for embedding. Each run's full results are saved in eval/runs/.
 
+To show a run on the evaluation screen, send it to Express (which must be running):
+    .venv\\Scripts\\python cli_eval.py --mode hybrid --save
+    .venv\\Scripts\\python cli_eval.py --upload eval\\runs\\*.json    # runs you already have
+
 The test set is frozen: it only runs with --i-am-done-tuning (Day 24), so we can't tune
 the system to the very questions we report.
 """
 
 import argparse
+import glob
 import hashlib
 import json
 import sys
@@ -32,6 +37,7 @@ from app.embeddings import get_embedder  # noqa: E402
 from app.evaluation import run_questions, summarise  # noqa: E402
 from app.parsing import parse_pdf  # noqa: E402
 from app.questions import DOC_FILES, EVAL_DIR, MANUALS_DIR, load_split  # noqa: E402
+from app.report_upload import UploadError, upload  # noqa: E402
 from app.search import DEFAULT_CONFIG, MODES, default_mode  # noqa: E402
 from app.storage import MemoryStore, set_store  # noqa: E402
 
@@ -79,6 +85,26 @@ def print_summary(s: dict, settings: dict) -> None:
           f"${s['estimated_cost_usd']['at_example_prices']} at example paid prices")
 
 
+def save_to_database(report: dict, path: Path) -> bool:
+    try:
+        upload(report, path.stem)  # the file name is the run's id, so sending it twice is harmless
+    except UploadError as err:
+        print(f"Not saved to the database: {err}")
+        return False
+    print(f"Saved {path.stem} to the database")
+    return True
+
+
+def upload_files(patterns: list[str]) -> int:
+    # PowerShell passes "*.json" on as it is (Bash would expand it), so expand it here.
+    paths = [Path(p) for pattern in patterns for p in sorted(glob.glob(pattern))]
+    if not paths:
+        print("No report files found.")
+        return 1
+    done = [save_to_database(json.loads(p.read_text(encoding="utf-8")), p) for p in paths]
+    return 0 if all(done) else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate CitationForge on the question set.")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -88,7 +114,11 @@ def main() -> int:
     parser.add_argument("--no-support", action="store_true", help="turn gate 3 (citation check) off")
     parser.add_argument("--limit", type=int, default=None, help="only the first N questions (quick try)")
     parser.add_argument("--i-am-done-tuning", action="store_true", help="required for --split test")
+    parser.add_argument("--save", action="store_true", help="also save the run to MongoDB, through Express")
+    parser.add_argument("--upload", nargs="+", metavar="FILE", help="save existing reports, without running anything")
     args = parser.parse_args()
+    if args.upload:
+        return upload_files(args.upload)
 
     if args.split == "test" and not args.i_am_done_tuning:
         print("The test set is frozen until all tuning is finished (Day 24). Use --split dev.\n"
@@ -126,6 +156,9 @@ def main() -> int:
     }
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nSaved {out.relative_to(Path(__file__).parent)}")
+    if args.save and not save_to_database(report, out):
+        print(f"The report is safe. Try again with: cli_eval.py --upload {out.relative_to(Path(__file__).parent)}")
+        return 1
     return 0
 
 
