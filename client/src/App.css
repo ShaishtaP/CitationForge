@@ -342,3 +342,27 @@ h1 {
 .check-ok { color: var(--muted); }
 .check-warn { color: #d97706; }
 .removed ul { margin: 6px 0 10px; padding-left: 18px; }
+
+/* Day 22: two screens, Ask and Evaluation */
+.page-wide { max-width: 960px; }
+
+.tabs {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs a {
+  margin-bottom: -1px;
+  padding: 8px 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.tabs a[aria-current='page'] {
+  border-bottom-color: var(--series-1);
+  color: var(--text);
+  font-weight: 600;
+}

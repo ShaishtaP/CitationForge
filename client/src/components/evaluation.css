@@ -1,0 +1,184 @@
+/* Days 22–23: evaluation screen */
+.series-1 { background: var(--series-1); }
+.series-2 { background: var(--series-2); }
+.series-3 { background: var(--series-3); }
+
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.card select {
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.split-choice { display: block; margin-bottom: 12px; }
+
+.run-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding: 0;
+  border: none;
+}
+
+.run-picker legend { padding: 0; margin-bottom: 8px; }
+.run-picker label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Comparison table */
+.table-wrap { overflow-x: auto; }
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.compare th,
+.compare td {
+  min-width: 130px;
+  padding: 10px 12px 10px 0;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--border);
+}
+
+.compare thead th { border-top: none; }
+.compare th { font-weight: 500; }
+.compare tbody th { min-width: 200px; }
+.compare th .small { font-weight: 400; }
+.compare td { font-variant-numeric: tabular-nums; }
+.compare .best { font-weight: 700; }
+
+.best-tag {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid #16a34a;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Charts */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li { display: flex; align-items: center; gap: 8px; }
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 32px;
+}
+
+.chart { margin: 0; }
+.chart figcaption { font-weight: 600; margin-bottom: 12px; }
+.bar-group { margin-bottom: 14px; }
+
+.bar-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 92px; /* the same value column everywhere keeps bars on one scale */
+  align-items: center;
+  gap: 8px;
+  padding: 1px 0; /* with the next row's: a 2px gap between bars */
+}
+
+.bar-track {
+  height: 16px;
+  border-left: 1px solid var(--muted); /* the zero line */
+}
+
+.bar { height: 100%; border-radius: 0 4px 4px 0; }
+.bar-row:hover .bar,
+.bar-row:focus-visible .bar { filter: brightness(1.12); }
+.bar-value { font-variant-numeric: tabular-nums; }
+
+.bar-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-right: 100px; /* value column + gap, so the last tick sits at the end of the scale */
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  bottom: calc(100% + 2px);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.bar-row:hover .tip,
+.bar-row:focus-visible .tip { display: block; }
+
+/* Question by question */
+.question-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-bottom: 12px;
+}
+
+.q { border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.q summary { padding: 12px 0; cursor: pointer; }
+.q-text { margin-left: 10px; }
+.q-body { padding: 0 0 12px 16px; }
+.q-body p { margin: 0 0 10px; }
+
+/* Always an icon and words too, so the colour is never the only clue. */
+.outcome {
+  display: inline-block;
+  padding: 1px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.outcome-falseAnswer,
+.outcome-falseRefusal,
+.outcome-error,
+.verdict-bad { color: #dc2626; }
+.outcome-removed,
+.outcome-missedPage { color: #b45309; }
+.outcome-ok,
+.verdict-ok { color: #15803d; }
+
+.verdicts { margin: 6px 0 10px; padding-left: 18px; }
+.verdicts li { margin-bottom: 6px; }
+.verdict-ok,
+.verdict-bad { font-weight: 600; }
+
+@media (prefers-color-scheme: dark) {
+  .outcome-falseAnswer,
+  .outcome-falseRefusal,
+  .outcome-error,
+  .verdict-bad { color: #f87171; }
+  .outcome-removed,
+  .outcome-missedPage { color: #fbbf24; }
+  .outcome-ok,
+  .verdict-ok { color: #4ade80; }
+}

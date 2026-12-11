@@ -3,6 +3,10 @@
   --text: #0f172a;
   --muted: #64748b;
   --border: #e2e8f0;
+  /* Chart colours, checked to stay apart for colour-blind readers in both themes */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
@@ -16,6 +20,9 @@
     --text: #e2e8f0;
     --muted: #94a3b8;
     --border: #334155;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
   }
 }
 

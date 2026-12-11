@@ -58,3 +58,17 @@ export async function getConversation(conversationId) {
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }
+
+// GET /api/evaluations: saved evaluation runs with their scores, newest first.
+export async function listRuns() {
+  const res = await fetch(`${API_URL}/api/evaluations`)
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
+
+// GET /api/evaluations/:runId: one run with every question.
+export async function getRun(runId) {
+  const res = await fetch(`${API_URL}/api/evaluations/${encodeURIComponent(runId)}`)
+  if (!res.ok) throw new Error(await readError(res))
+  return res.json()
+}
