@@ -60,8 +60,9 @@ def search_status() -> str:
 
 
 def default_mode() -> str:
-    mode = os.getenv("SEARCH_MODE", "vector").lower()
-    return mode if mode in MODES else "vector"
+    # Hybrid found the right page most often on the development questions (Day 24).
+    mode = os.getenv("SEARCH_MODE", "hybrid").lower()
+    return mode if mode in MODES else "hybrid"
 
 
 def _load(config: str, model: str) -> tuple[np.ndarray, list[dict], BM25Index]:

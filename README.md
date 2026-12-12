@@ -121,13 +121,13 @@ curl -X POST http://localhost:8000/search -H "Content-Type: application/json" \
 
 The real model needs Python 3.12 (its engine, onnxruntime, has no Python 3.15 build yet), so create `.venv` with `py -3.12 -m venv .venv`. Without it, a word-matching fallback keeps everything running, with weaker results. After switching models, `POST /reembed` updates stored vectors.
 
-Three search modes, set with `SEARCH_MODE` in `retrieval/.env` or per request (`"mode": "hybrid"`):
+Three search modes, set with `SEARCH_MODE` in `retrieval/.env` or per request (`"mode": "vector"`):
 
 | Mode | Finds | Good at |
 | --- | --- | --- |
-| `vector` (default) | passages with a similar *meaning* | questions in your own words |
+| `vector` | passages with a similar *meaning* | questions in your own words |
 | `bm25` | passages with the same *words*, rare words counting more | exact names and codes like "NPR 7123.1" |
-| `hybrid` | both lists, merged by rank (reciprocal rank fusion) | a bit of everything |
+| `hybrid` (default) | both lists, merged by rank (reciprocal rank fusion) | a bit of everything; best on the development questions |
 
 ## Answers with citations, or abstention
 

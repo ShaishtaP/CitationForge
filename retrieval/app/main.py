@@ -147,7 +147,7 @@ class SearchRequest(BaseModel):
     k: int = Field(5, ge=1, le=20, description="How many chunks to return")
     doc_ids: list[str] | None = Field(None, description="Only search these documents (default: all)")
     config_id: str = Field(DEFAULT_CONFIG, description="Which chunking setup to search")
-    mode: Literal[MODES] | None = Field(None, description="vector, bm25 or hybrid (default: SEARCH_MODE, else vector)")
+    mode: Literal[MODES] | None = Field(None, description="vector, bm25 or hybrid (default: SEARCH_MODE, else hybrid)")
 
 
 @app.post("/search", dependencies=protected)
@@ -171,7 +171,7 @@ class AnswerRequest(BaseModel):
     doc_ids: list[str] | None = Field(None, description="Only use these documents (default: all)")
     config_id: str = Field(DEFAULT_CONFIG, description="Which chunking setup to search")
     min_score: float | None = Field(None, description="Gate 1 threshold (default: ABSTAIN_MIN_SCORE or the embedder's)")
-    mode: Literal[MODES] | None = Field(None, description="vector, bm25 or hybrid (default: SEARCH_MODE, else vector)")
+    mode: Literal[MODES] | None = Field(None, description="vector, bm25 or hybrid (default: SEARCH_MODE, else hybrid)")
     check_support: bool | None = Field(None, description="Gate 3 on or off (default: SUPPORT_CHECK, else on)")
 
 

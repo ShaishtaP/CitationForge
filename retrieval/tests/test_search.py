@@ -120,11 +120,11 @@ def test_hybrid_respects_document_filter(topics_pdf, make_pdf):
 
 def test_search_mode_setting_and_validation(topics_pdf, monkeypatch):
     ingest(topics_pdf, "survival")
-    assert ask("boil water")["mode"] == "vector"  # the default
-    monkeypatch.setenv("SEARCH_MODE", "hybrid")
-    assert ask("boil water")["mode"] == "hybrid"
+    assert ask("boil water")["mode"] == "hybrid"  # the default
+    monkeypatch.setenv("SEARCH_MODE", "vector")
+    assert ask("boil water")["mode"] == "vector"
     monkeypatch.setenv("SEARCH_MODE", "nonsense")
-    assert ask("boil water")["mode"] == "vector"  # a typo in .env falls back safely
+    assert ask("boil water")["mode"] == "hybrid"  # a typo in .env falls back safely
     assert client.post("/search", json={"query": "x", "mode": "magic"}).status_code == 422
 
 

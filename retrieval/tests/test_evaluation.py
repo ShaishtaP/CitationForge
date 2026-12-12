@@ -5,6 +5,7 @@ import sys
 import httpx
 import pytest
 
+import cli_eval
 from app import llm as llm_module
 from app.evaluation import page_found, run_questions, summarise
 from app.llm import GroqLLM, LLMError, LLMRateLimited
@@ -140,3 +141,33 @@ def test_cli_refuses_the_frozen_test_set(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["cli_eval.py", "--split", "test"])
     assert cli_eval.main() == 2
     assert "frozen" in capsys.readouterr().out
+
+
+def test_an_interrupted_run_continues_where_it_stopped():
+    saved = []
+    with pytest.raises(KeyboardInterrupt):  # e.g. the laptop was closed after two questions
+
+        def interrupted(question, **settings):
+            if question == "Q3?":
+                raise KeyboardInterrupt
+            return REPLIES[question]
+
+        run_questions(QUESTIONS, {"k": 5}, ask=interrupted, checkpoint=lambda rows: saved.append(list(rows)))
+
+    asked = []
+
+    def rest(question, **settings):
+        asked.append(question)
+        return REPLIES[question]
+
+    rows = run_questions(QUESTIONS, {"k": 5}, ask=rest, done=saved[-1])
+    assert asked == ["Q3?", "Q4?"]
+    assert [r["id"] for r in rows] == ["a1", "a2", "u1", "u2"]
+
+
+def test_the_test_set_runs_only_once(monkeypatch, tmp_path, capsys):
+    (tmp_path / "20261212-150000-test-hybrid-k5.json").write_text("{}")
+    monkeypatch.setattr(cli_eval, "RUNS_DIR", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["cli_eval.py", "--split", "test", "--i-am-done-tuning"])
+    assert cli_eval.main() == 2
+    assert "already run" in capsys.readouterr().out

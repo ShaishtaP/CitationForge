@@ -54,10 +54,18 @@ def _ask_with_retries(ask: Ask, question: str, settings: dict, sleep=time.sleep,
 
 
 def run_questions(questions: list[dict], settings: dict, ask: Ask = answer_question, sleep=time.sleep,
-                  progress: Callable[[str], None] | None = None) -> list[dict]:
-    """Ask each question with the same settings (k, mode, min_score...) and record the outcome."""
+                  progress: Callable[[str], None] | None = None, done: list[dict] | None = None,
+                  checkpoint: Callable[[list[dict]], None] | None = None) -> list[dict]:
+    """Ask each question with the same settings (k, mode, min_score...) and record the outcome.
+
+    `checkpoint` receives all rows so far after each question. Passing them back as `done` later
+    continues an interrupted run instead of asking everything again."""
     results = []
+    finished = {row["id"]: row for row in done or []}
     for n, q in enumerate(questions, start=1):
+        if q["id"] in finished:
+            results.append(finished[q["id"]])
+            continue
         started = time.perf_counter()
         try:
             reply = _ask_with_retries(ask, q["question"], settings, sleep, progress=progress)
@@ -92,6 +100,8 @@ def run_questions(questions: list[dict], settings: dict, ask: Ask = answer_quest
                 latency_ms=reply["latency_ms"],
             )
         results.append(row)
+        if checkpoint:
+            checkpoint(results)
         if progress:
             outcome = "error" if error else ("refused" if row["abstained"] else "answered")
             progress(f"[{n}/{len(questions)}] {q['id']}: {outcome}")

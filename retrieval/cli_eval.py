@@ -105,6 +105,14 @@ def upload_files(patterns: list[str]) -> int:
     return 0 if all(done) else 1
 
 
+def load_partial(path: Path, settings: dict) -> list[dict]:
+    """Rows from an interrupted run with the same settings. Failed questions are asked again."""
+    if not path.exists():
+        return []
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    return [r for r in saved["results"] if not r["error"]] if saved["settings"] == settings else []
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate CitationForge on the question set.")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -124,6 +132,12 @@ def main() -> int:
         print("The test set is frozen until all tuning is finished (Day 24). Use --split dev.\n"
               "If you really are done, add --i-am-done-tuning.")
         return 2
+    if args.split == "test" and args.limit:
+        print("The test set runs once, as a whole: leave out --limit.")
+        return 2
+    if args.split == "test" and (earlier := sorted(RUNS_DIR.glob("*-test-*.json"))):
+        print(f"The test set was already run: {earlier[0].name}. Running it again would turn it into a tuning set.")
+        return 2
     missing = [f for f in DOC_FILES.values() if not (MANUALS_DIR / f).exists()]
     if missing:
         print(f"Missing manuals in {MANUALS_DIR}: {missing}")
@@ -138,11 +152,24 @@ def main() -> int:
         "check_support": not args.no_support,
     }
     started = time.perf_counter()
-    results = run_questions(questions, settings, progress=print)
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    # Long runs can be cut off (a closed laptop, hours of waiting for the free quota), so every
+    # answer is written down. Running the same command again continues from there.
+    partial = RUNS_DIR / f"{args.split}-{settings['mode']}-k{args.k}.partial"
+    done = load_partial(partial, settings)
+    if done:
+        print(f"Continuing an interrupted run: {len(done)} questions already answered")
+
+    def checkpoint(rows: list[dict]) -> None:
+        partial.write_text(json.dumps({"settings": settings, "results": rows}), encoding="utf-8")
+
+    results = run_questions(questions, settings, progress=print, done=done, checkpoint=checkpoint)
     summary = summarise(results)
     print_summary(summary, settings)
+    if args.split == "test" and summary["errors"]:
+        print("\nSome questions got no reply. Run the same command again to ask only those.")
+        return 1
 
-    RUNS_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     out = RUNS_DIR / f"{stamp}-{args.split}-{settings['mode']}-k{args.k}.json"
     report = {
@@ -155,6 +182,7 @@ def main() -> int:
         "results": results,
     }
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    partial.unlink(missing_ok=True)
     print(f"\nSaved {out.relative_to(Path(__file__).parent)}")
     if args.save and not save_to_database(report, out):
         print(f"The report is safe. Try again with: cli_eval.py --upload {out.relative_to(Path(__file__).parent)}")

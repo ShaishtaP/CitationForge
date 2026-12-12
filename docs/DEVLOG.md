@@ -526,3 +526,22 @@ So gate 3 costs about a second and half as many tokens again, and it removed 5 s
 - A server that had just woken up said "database not connected" because it answered before Atlas was ready. The page now waits for it.
 
 **Try it:** start the three services, open http://localhost:5173 and click an example question.
+
+## Day 24: tuning, then the one-time test (2026-12-12)
+
+**Settings, locked before the test questions were asked:** hybrid search, 200-word chunks, 5 passages, gate 1 threshold 0.60, gate 3 on.
+
+Search settings can be compared without any AI calls, so I added `cli_tune.py`. It only reads the development questions:
+
+| Right page found (44 dev questions, 29 answerable) | 3 passages | 5 passages | 8 passages |
+|---|---|---|---|
+| vector | 79% | 83% | 90% |
+| bm25 | 72% | 90% | 90% |
+| **hybrid** | 83% | **93%** | 97% |
+
+- **Hybrid** is best at every passage count, so it's now the app's default (it was vector).
+- **5 passages, not 8:** 8 finds the page for one more question, but sends the AI about 60% more text. On a free tier that isn't worth it.
+- **200-word chunks:** 120 words gave 90% and 300 words 93%, the second with 60% more text.
+- **Threshold 0.60:** it stops 6 of the 15 unanswerable questions before any AI call and loses no answerable one. The lowest answerable score was 0.67, so there's room to spare.
+
+With 29 answerable questions, one question is about 3 points, so small differences here mean little.
