@@ -13,7 +13,7 @@ Do the steps in order: the database first, then the API, then the website, then 
    Render's free servers don't have a fixed IP, so this is needed. The database is still protected by the username and password.
 5. Click **Connect → Drivers** and copy the connection string. Replace `<db_password>` with your password.
 6. Paste it as `MONGODB_URI=...` into **both** `server/.env` and `retrieval/.env` (never into a file that gets committed).
-7. Restart the server. The website should now show **Database: connected**.
+7. Restart the server. Open http://localhost:5000/api/health: it should say `"database":"connected"`.
 
 ## 2. Render (Express API)
 
@@ -50,7 +50,7 @@ Do the steps in order: the database first, then the API, then the website, then 
 
 1. In Render, open your service, go to **Environment**, and set `CLIENT_ORIGIN` to your Vercel URL.
 2. Save. Render redeploys by itself.
-3. Open your Vercel URL. After the server wakes up, both pills should be green.
+3. Open your Vercel URL. After the server wakes up, the line under the tabs should stop saying it can't reach the server. (It only says **Ready** after step 5.)
 
 ## Good to know
 
@@ -108,6 +108,6 @@ Keep the printed value handy for steps b and d. It's a password: don't commit it
 - `RETRIEVAL_URL` = `https://<username>-citationforge-retrieval.hf.space`
 - `RETRIEVAL_API_KEY` = the value from step a
 
-Render redeploys. Now the live site can upload PDFs and answer questions.
+Render redeploys. Now the live site can answer questions, and its status line should say **Ready**. The two manuals are already in your Atlas database, so there is nothing to upload.
 
 **Updating the Space later:** after committing changes in `retrieval/`, run the `git subtree push` command from step c again.

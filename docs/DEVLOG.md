@@ -505,3 +505,24 @@ So gate 3 costs about a second and half as many tokens again, and it removed 5 s
 - The logic (which run is best, what went wrong) is in `client/src/evaluation.js`, with its own tests.
 
 **Try it:** start the server and the client, then open http://localhost:5173/#evaluation
+
+## Day 25: polish (2026-12-12)
+
+**For visitors**
+- **Both manuals are already there** (NASA: 297 pages, 652 chunks; NIST: 32 pages, 52 chunks), with three example questions to click. One has no answer in the manuals on purpose, because refusing is half of what this project shows. `cd server && npm run preload` loads the manuals into a fresh database.
+- **One status line** instead of two: "Ready", or what's being woken up. Free servers sleep, so the page wakes the Python service while you're still reading.
+- **Waiting messages change over time**, so a slow free server doesn't look stuck. A failed question has an **Ask again** button.
+- **Phones and dark mode:** tighter spacing, bigger citation buttons for fingers, readable link and error colours. Clicking a citation scrolls to its source.
+
+**Limits that protect the free quotas** (the site has no login, so anyone can use it)
+- Per visitor: 20 questions per 10 minutes and 5 uploads per hour. In total: 20 PDFs. All three can be changed in `server/.env`.
+- Per PDF: 20 MB, 400 pages, no password, and real text. Scans used to be saved as "ready" with nothing to search; now they're refused with the reason.
+- The upload form says that everyone can see what you upload.
+
+**Problems found by trying it**
+- **The first question after a restart could time out.** All the vectors are downloaded from Atlas first, and that took anywhere from 1 second to over 5 minutes, depending on how fast the free tier was at that moment. Now the index loads when the service starts, and the status line says so until it's ready. The download is also smaller (0.84 MB instead of 2.0 MB) because vectors are stored as compact binary. Atlas itself can still be slow, so **measure this on the live site (Day 27)**. If it's slow there too, the two manuals' index could be built into the Space.
+- **One big upload froze the Python service** for everyone else for about a minute. Uploads now run in their own thread.
+- **A saved chat could wipe out a question** asked while it was still loading.
+- A server that had just woken up said "database not connected" because it answered before Atlas was ready. The page now waits for it.
+
+**Try it:** start the three services, open http://localhost:5173 and click an example question.

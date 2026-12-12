@@ -2,6 +2,8 @@
 // The server still starts without a database, so the health check can report the problem.
 import mongoose from "mongoose";
 
+const RETRY_MS = 30_000;
+
 export async function connectDB() {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
@@ -15,7 +17,9 @@ export async function connectDB() {
     await mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 10000 });
     console.log(`MongoDB connected (database: ${mongoose.connection.name})`);
   } catch (err) {
-    console.error("MongoDB connection failed:", err.message);
+    // Mongoose reconnects by itself after a lost connection, but not if the first try fails.
+    console.error(`MongoDB connection failed, trying again in ${RETRY_MS / 1000} s:`, err.message);
+    setTimeout(connectDB, RETRY_MS);
   }
 }
 

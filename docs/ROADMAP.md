@@ -56,7 +56,7 @@ Things only you can do: creating accounts, passwords, API keys, downloads. The d
 - [x] **Day 22 (Tue 8 Dec):** React evaluation screen comparing settings side by side. *Done when:* a comparison table shows in the browser. *(Done 12 Dec: the Evaluation tab.)*
 - [x] **Day 23 (Wed 9 Dec):** Charts and per-question drill-down. *Done when:* you can see which questions failed and why. *(Done 12 Dec, checked in the browser on desktop and phone sizes.)*
 - [ ] **Day 24 (Thu 10 Dec):** Tune on the dev set, then run the test set once. At most two full runs a day fit Groq's free limit. *Done when:* final numbers recorded.
-- [ ] **Day 25 (Fri 11 Dec):** Polish: loading states, errors, mobile layout, upload limits, preloaded manuals. *Done when:* the demo feels finished.
+- [x] **Day 25 (Fri 11 Dec):** Polish: loading states, errors, mobile layout, upload limits, preloaded manuals. *Done when:* the demo feels finished. *(Done 12 Dec: both manuals and example questions are ready to use, limits per visitor and per PDF, clearer waiting and error messages.)*
 - [ ] **Day 26 (Sat 12 Dec):** README with architecture diagram, metrics table and GIF; make the repo public. *Done when:* the repo is recruiter-ready.
-- [ ] **Day 27 (Sun 13 Dec):** Resume bullets and a final live check. *Done when:* done!
+- [ ] **Day 27 (Sun 13 Dec):** Resume bullets and a final live check (including how long the status line takes to say "Ready", and that two visitors don't share one question limit). *Done when:* done!
 - [ ] **Day 28 (Mon 14 Dec):** Catch-up.

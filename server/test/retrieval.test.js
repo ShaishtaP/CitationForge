@@ -35,10 +35,10 @@ test("sends the PDF and doc_id as a multipart form to /ingest", async () => {
   }
 });
 
-test("passes on Python's error message", async () => {
+test("passes on Python's error message and status", async () => {
   const { server } = await fakePython(400, { detail: "PDF has no text" });
   try {
-    await assert.rejects(ingestPdf(Buffer.from("%PDF"), "a.pdf", "x"), /400: PDF has no text/);
+    await assert.rejects(ingestPdf(Buffer.from("%PDF"), "a.pdf", "x"), (err) => err.status === 400 && err.message === "PDF has no text");
   } finally {
     server.close();
   }
@@ -46,7 +46,7 @@ test("passes on Python's error message", async () => {
 
 test("explains when Python is not running", async () => {
   process.env.RETRIEVAL_URL = "http://localhost:1"; // nothing listens on port 1
-  await assert.rejects(ingestPdf(Buffer.from("%PDF"), "a.pdf", "x"), /unreachable at http:\/\/localhost:1/);
+  await assert.rejects(ingestPdf(Buffer.from("%PDF"), "a.pdf", "x"), /unreachable/);
 });
 
 test("askQuestion posts JSON to /answer and keeps a 503 from Python", async () => {
@@ -80,6 +80,26 @@ test("sends RETRIEVAL_API_KEY as X-API-Key, and no header when it's unset", asyn
     assert.deepEqual(received.map((r) => r.apiKey), ["s3cret", "s3cret", undefined]);
   } finally {
     delete process.env.RETRIEVAL_API_KEY;
+    server.close();
+  }
+});
+
+test("a reply that isn't from our service means the free host is still waking it", async () => {
+  const server = http.createServer((req, res) => res.writeHead(503).end("<html>Starting…</html>"));
+  await new Promise((resolve) => server.listen(0, resolve));
+  process.env.RETRIEVAL_URL = `http://localhost:${server.address().port}`;
+  try {
+    await assert.rejects(ingestPdf(Buffer.from("%PDF"), "a.pdf", "x"), (err) => err.status === 503 && /waking up/.test(err.message));
+  } finally {
+    server.close();
+  }
+});
+
+test("a wrong X-API-Key is our mistake (502), not the visitor's", async () => {
+  const { server } = await fakePython(401, { detail: "Missing or wrong X-API-Key header" });
+  try {
+    await assert.rejects(ingestPdf(Buffer.from("%PDF"), "a.pdf", "x"), (err) => err.status === 502);
+  } finally {
     server.close();
   }
 });

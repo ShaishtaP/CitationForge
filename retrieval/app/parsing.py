@@ -15,6 +15,10 @@ from .cleanup import Paragraph, in_margin, is_dot_leader, strip_headers_footers
 # Pages and paragraphs are separated by a blank line, so chunkers can treat both as paragraph breaks.
 PARAGRAPH_SEP = "\n\n"
 
+# The file-size limit alone isn't enough: 20 MB of plain text can be thousands of pages, which
+# would keep the free server busy for many minutes. The NASA handbook has 297.
+MAX_PAGES = 400
+
 
 @dataclass
 class ParsedDocument:
@@ -57,9 +61,14 @@ def parse_pdf(data: bytes) -> ParsedDocument:
     try:
         pdf = pymupdf.open(stream=data, filetype="pdf")
     except Exception as err:
-        raise ValueError(f"Could not open PDF: {err}") from err
+        raise ValueError("This PDF can't be opened. It may be damaged.") from err
 
     with pdf:
+        # Check these before reading anything, so a hopeless file is refused straight away.
+        if pdf.needs_pass:
+            raise ValueError("This PDF is password-protected. Remove the password and try again.")
+        if pdf.page_count > MAX_PAGES:
+            raise ValueError(f"This PDF has {pdf.page_count} pages. The limit is {MAX_PAGES}.")
         # Read every page first: spotting headers/footers needs to compare pages with each other.
         pages = [_page_paragraphs(page) for page in pdf]
         page_count = pdf.page_count

@@ -3,11 +3,17 @@
   --text: #0f172a;
   --muted: #64748b;
   --border: #e2e8f0;
+  /* Text colours that stay readable on each theme's background */
+  --link: #2563eb;
+  --good: #15803d;
+  --warn: #b45309;
+  --bad: #dc2626;
   /* Chart colours, checked to stay apart for colour-blind readers in both themes */
   --series-1: #257de0;
   --series-2: #f47230;
   --series-3: #00b894;
 
+  color-scheme: light dark; /* browser-drawn parts (checkboxes, file button) follow the theme */
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   color: var(--text);
@@ -20,6 +26,10 @@
     --text: #e2e8f0;
     --muted: #94a3b8;
     --border: #334155;
+    --link: #60a5fa;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
     --series-1: #338ced;
     --series-2: #e76624;
     --series-3: #00a888;

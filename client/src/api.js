@@ -3,6 +3,16 @@
 // In production (Vercel) we set VITE_API_URL to the Render server's URL.
 const API_URL = import.meta.env.VITE_API_URL || ''
 
+// fetch() only fails like this when no reply came at all, and browsers word it cryptically
+// ("Failed to fetch"), so say it in plain words.
+async function request(url, options) {
+  try {
+    return await fetch(url, options)
+  } catch {
+    throw new Error("Couldn't reach the server. Check your connection and try again.")
+  }
+}
+
 // The server answers errors as JSON like { "error": "..." }. Show that message to the user
 // instead of a bare status code, because it says what to fix (e.g. "Set MONGODB_URI").
 async function readError(res) {
@@ -12,18 +22,25 @@ async function readError(res) {
   } catch {
     // Not JSON (e.g. the proxy couldn't reach Express): fall through to the status code.
   }
-  return `Server responded with ${res.status}`
+  return `Something went wrong on the server (${res.status}). Try again in a minute.`
 }
 
 export async function getHealth() {
-  const res = await fetch(`${API_URL}/api/health`)
+  const res = await request(`${API_URL}/api/health`)
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }
 
+// GET /api/health/retrieval: is the Python service (search and answers) up? Asking wakes it.
+export async function isRetrievalAwake() {
+  const res = await request(`${API_URL}/api/health/retrieval`)
+  if (!res.ok) return false
+  return (await res.json()).awake
+}
+
 // GET /api/documents: the uploaded PDFs, newest first.
 export async function listDocuments() {
-  const res = await fetch(`${API_URL}/api/documents`)
+  const res = await request(`${API_URL}/api/documents`)
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }
@@ -35,7 +52,7 @@ export async function uploadDocument(file, title) {
   form.append('file', file)
   if (title) form.append('title', title)
 
-  const res = await fetch(`${API_URL}/api/documents`, { method: 'POST', body: form })
+  const res = await request(`${API_URL}/api/documents`, { method: 'POST', body: form })
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }
@@ -43,7 +60,7 @@ export async function uploadDocument(file, title) {
 // POST /api/ask: ask about the documents. docIds limits the search (empty = all documents);
 // conversationId keeps follow-up questions in the same chat.
 export async function askQuestion(question, { docIds = [], conversationId } = {}) {
-  const res = await fetch(`${API_URL}/api/ask`, {
+  const res = await request(`${API_URL}/api/ask`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ question, docIds, conversationId }),
@@ -54,21 +71,21 @@ export async function askQuestion(question, { docIds = [], conversationId } = {}
 
 // GET /api/ask?conversationId=...: an earlier chat's messages (needs the database).
 export async function getConversation(conversationId) {
-  const res = await fetch(`${API_URL}/api/ask?conversationId=${encodeURIComponent(conversationId)}`)
+  const res = await request(`${API_URL}/api/ask?conversationId=${encodeURIComponent(conversationId)}`)
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }
 
 // GET /api/evaluations: saved evaluation runs with their scores, newest first.
 export async function listRuns() {
-  const res = await fetch(`${API_URL}/api/evaluations`)
+  const res = await request(`${API_URL}/api/evaluations`)
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }
 
 // GET /api/evaluations/:runId: one run with every question.
 export async function getRun(runId) {
-  const res = await fetch(`${API_URL}/api/evaluations/${encodeURIComponent(runId)}`)
+  const res = await request(`${API_URL}/api/evaluations/${encodeURIComponent(runId)}`)
   if (!res.ok) throw new Error(await readError(res))
   return res.json()
 }

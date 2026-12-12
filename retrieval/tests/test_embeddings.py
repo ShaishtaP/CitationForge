@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.embeddings import FastEmbedder, HashEmbedder, set_embedder
 from app.main import app
+from app.storage import pack_vector, unpack_vector
 
 client = TestClient(app)
 
@@ -69,3 +70,12 @@ def test_fastembed_model_settings():
     # The real model can't run here without Python 3.12; this just pins its name and threshold.
     assert FastEmbedder.name == "bge-small-en-v1.5"
     assert 0 < FastEmbedder.default_min_score < 1
+
+
+def test_packed_vectors_are_small_and_keep_their_scores():
+    rng = np.random.default_rng(1)
+    a, b = (v / np.linalg.norm(v) for v in rng.normal(size=(2, 384)).astype(np.float32))
+    packed = pack_vector(a)
+    assert len(packed) == 768
+    assert abs(unpack_vector(packed) @ b - a @ b) < 0.001
+    assert np.allclose(unpack_vector(a.tolist()), a)  # the older list format still loads

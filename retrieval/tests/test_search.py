@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.search import search_status, warm_up
 
 client = TestClient(app)
 
@@ -125,3 +126,24 @@ def test_search_mode_setting_and_validation(topics_pdf, monkeypatch):
     monkeypatch.setenv("SEARCH_MODE", "nonsense")
     assert ask("boil water")["mode"] == "vector"  # a typo in .env falls back safely
     assert client.post("/search", json={"query": "x", "mode": "magic"}).status_code == 422
+
+
+def test_index_is_ready_before_the_first_question(topics_pdf, fast_offline_services, monkeypatch):
+    res = client.post("/ingest", files={"file": ("m.pdf", topics_pdf)}, data={"doc_id": "survival"})
+    assert res.status_code == 200
+
+    def fail(*args):
+        raise AssertionError("the upload should have loaded the index already")
+
+    monkeypatch.setattr(fast_offline_services, "load", fail)
+    hits = client.post("/search", json={"query": "boil water"}).json()["hits"]
+    assert hits and client.get("/health").json()["search"] == "ready"
+
+
+def test_warm_up_survives_a_broken_database(fast_offline_services, monkeypatch):
+    def broken(*args):
+        raise RuntimeError("database down")
+
+    monkeypatch.setattr(fast_offline_services, "load", broken)
+    warm_up()  # must not raise
+    assert search_status() == "ready"

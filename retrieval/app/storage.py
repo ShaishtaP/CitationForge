@@ -19,6 +19,19 @@ from pymongo.database import Database
 from .chunking import Chunk
 
 
+def pack_vector(vector) -> bytes:
+    """A vector as 2 bytes per number instead of about 11 in a MongoDB list. All vectors are downloaded
+    when the service wakes up, and the free Atlas tier can be slow, so smaller means ready sooner.
+    float16 keeps 3 decimals, which is plenty: the scores we compare differ by more than that."""
+    return np.asarray(vector, dtype="<f2").tobytes()
+
+
+def unpack_vector(stored) -> np.ndarray:
+    if isinstance(stored, bytes):
+        return np.frombuffer(stored, dtype="<f2").astype(np.float32)
+    return np.asarray(stored, dtype=np.float32)  # a plain list, saved before 12 Dec 2026
+
+
 def _rows(doc_id: str, config: str, model: str, chunks: list[Chunk], vectors: np.ndarray) -> list[dict]:
     now = datetime.now(timezone.utc)
     return [
@@ -27,8 +40,7 @@ def _rows(doc_id: str, config: str, model: str, chunks: list[Chunk], vectors: np
             "config_id": config,
             "created_at": now,
             **chunk.to_dict(),
-            # Plain lists, because MongoDB can't store NumPy arrays directly.
-            "embedding": vector.tolist(),
+            "embedding": vector,
             "embedding_model": model,
         }
         for chunk, vector in zip(chunks, vectors)
@@ -57,7 +69,7 @@ class MemoryStore:
 
     def set_embeddings(self, rows: list[dict], vectors: np.ndarray, model: str) -> None:
         for row, vector in zip(rows, vectors):
-            row["embedding"] = vector.tolist()
+            row["embedding"] = vector
             row["embedding_model"] = model
         self.version += 1
 
@@ -75,11 +87,13 @@ class MongoStore:
         self.db.chunks.create_index([("config_id", ASCENDING), ("embedding_model", ASCENDING)])
         self.db.chunks.delete_many({"doc_id": doc_id, "config_id": config})
         if chunks:
-            self.db.chunks.insert_many(_rows(doc_id, config, model, chunks, vectors))
+            rows = _rows(doc_id, config, model, chunks, vectors)
+            self.db.chunks.insert_many([{**r, "embedding": pack_vector(r["embedding"])} for r in rows])
         self.version += 1
 
     def load(self, config: str, model: str) -> list[dict]:
-        return list(self.db.chunks.find({"config_id": config, "embedding_model": model}, {"_id": 0}))
+        rows = self.db.chunks.find({"config_id": config, "embedding_model": model}, {"_id": 0})
+        return [{**r, "embedding": unpack_vector(r["embedding"])} for r in rows]
 
     def stale(self, model: str) -> list[dict]:
         return list(self.db.chunks.find({"embedding_model": {"$ne": model}}, {"_id": 1, "text": 1}))
@@ -87,7 +101,7 @@ class MongoStore:
     def set_embeddings(self, rows: list[dict], vectors: np.ndarray, model: str) -> None:
         for row, vector in zip(rows, vectors):
             self.db.chunks.update_one(
-                {"_id": row["_id"]}, {"$set": {"embedding": vector.tolist(), "embedding_model": model}}
+                {"_id": row["_id"]}, {"$set": {"embedding": pack_vector(vector), "embedding_model": model}}
             )
         self.version += 1
 
@@ -102,7 +116,8 @@ def get_db() -> Database | None:
     if not uri:
         return None
     if _client is None:
-        _client = MongoClient(uri, serverSelectionTimeoutMS=10000)
+        # All chunks are downloaded at once when the service starts, so compress them on the way.
+        _client = MongoClient(uri, serverSelectionTimeoutMS=10000, compressors="zlib")
     return _client[os.getenv("MONGODB_DB", "citationforge")]
 
 

@@ -1,10 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { abstainLabel, formatPages, splitCitations, supportNote } from '../utils.js'
 
 // One answer: text with clickable [n] citations, the cited sources, and a "why" panel.
 export default function AnswerCard({ message }) {
   // Which citation number is highlighted (after clicking [n] in the text).
   const [active, setActive] = useState(null)
+  const sourceRefs = useRef({}) // citation number -> its source box on the page
+
+  function showSource(n) {
+    if (active === n) return setActive(null)
+    setActive(n)
+    // On a phone the source is often below the screen. 'nearest' does nothing if it's visible.
+    sourceRefs.current[n]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
 
   if (message.abstained) {
     return (
@@ -28,8 +36,8 @@ export default function AnswerCard({ message }) {
               key={i}
               type="button"
               className={`cite ${active === part.cite ? 'cite-active' : ''}`}
-              onClick={() => setActive(active === part.cite ? null : part.cite)}
-              title="Show this source"
+              onClick={() => showSource(part.cite)}
+              aria-label={`Show source ${part.cite}`}
             >
               {part.cite}
             </button>
@@ -47,7 +55,13 @@ export default function AnswerCard({ message }) {
 
       <div className="sources">
         {message.citations.map((c) => (
-          <div key={c.n} className={`source ${active === c.n ? 'source-active' : ''}`}>
+          <div
+            key={c.n}
+            ref={(el) => {
+              sourceRefs.current[c.n] = el
+            }}
+            className={`source ${active === c.n ? 'source-active' : ''}`}
+          >
             <div className="source-head">
               <span className="cite cite-static">{c.n}</span>
               <strong>{c.title}</strong>

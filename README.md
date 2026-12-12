@@ -66,7 +66,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. You should see "Server online", an upload form and the documents list (uploading needs MongoDB and the Python service).
+Open http://localhost:5173. You should see a status line, an upload form and the documents list. The line says "Ready" once MongoDB and the Python service are running too. To start with the two manuals, put them in `retrieval/data/manuals/` (see [SOURCES.md](retrieval/data/SOURCES.md)) and run `npm run preload` in `server/`.
 
 **3. Python retrieval service** (terminal 3, needed for uploads):
 

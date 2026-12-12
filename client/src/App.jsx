@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getHealth, listDocuments } from './api.js'
+import { getHealth, isRetrievalAwake, listDocuments } from './api.js'
 import ChatPanel from './components/ChatPanel.jsx'
 import DocumentList from './components/DocumentList.jsx'
 import EvaluationPage from './components/EvaluationPage.jsx'
+import StatusBar from './components/StatusBar.jsx'
 import UploadForm from './components/UploadForm.jsx'
 import './App.css'
 
 // Two screens, chosen by the end of the address (#evaluation). The back button and shared
 // links then work without adding a routing library.
 const readPage = () => (window.location.hash === '#evaluation' ? 'evaluation' : 'ask')
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 function App() {
   const [page, setPage] = useState(readPage)
@@ -29,21 +32,60 @@ function App() {
   // true until the first answer arrives, so an empty list says "Loading…", not "No documents".
   const [docsLoading, setDocsLoading] = useState(true)
 
-  // Runs once when the page loads: ask the server if it's alive.
+  // Goes up when "Try again" is clicked, which runs the effect below again.
+  const [attempt, setAttempt] = useState(0)
+
+  // When the page loads: ask the server if it's alive.
   useEffect(() => {
+    let stopped = false // true once the effect is cleaned up, so late replies are ignored
     // Free hosting puts the server to sleep; if it's slow to answer, say so.
     const wakingTimer = setTimeout(() => setStatus('waking'), 3000)
 
-    getHealth()
-      .then((data) => {
-        setStatus('online')
+    async function check() {
+      try {
+        let data = await getHealth()
+        // A server that just woke up answers before it has reached the database. Loading the
+        // documents now would fail, so give it up to 20 seconds.
+        for (let i = 0; i < 10 && data.database === 'connecting' && !stopped; i++) {
+          await sleep(2000)
+          data = await getHealth()
+        }
+        if (stopped) return
         setHealth(data)
-      })
-      .catch(() => setStatus('offline'))
-      .finally(() => clearTimeout(wakingTimer))
+        setStatus('online')
+      } catch {
+        if (!stopped) setStatus('offline')
+      }
+      clearTimeout(wakingTimer)
+    }
+    check()
 
-    return () => clearTimeout(wakingTimer)
-  }, [])
+    return () => {
+      stopped = true
+      clearTimeout(wakingTimer)
+    }
+  }, [attempt])
+
+  // null = not checked yet. The Python service sleeps separately from the Express server, so
+  // wake it while the visitor is still reading, and keep checking until it answers.
+  const [retrievalAwake, setRetrievalAwake] = useState(null)
+  useEffect(() => {
+    if (status !== 'online') return
+    let stopped = false
+    async function check() {
+      while (!stopped) {
+        const awake = await isRetrievalAwake().catch(() => false)
+        if (stopped) return
+        setRetrievalAwake(awake)
+        if (awake) return
+        await sleep(10_000)
+      }
+    }
+    check()
+    return () => {
+      stopped = true
+    }
+  }, [status])
 
   // useCallback keeps the same function between renders, so the effect below runs only once.
   const refreshDocuments = useCallback(() => {
@@ -61,6 +103,14 @@ function App() {
     if (status === 'online') refreshDocuments()
   }, [status, refreshDocuments])
 
+  // A PDF someone is uploading right now: look again every few seconds until it's done.
+  const processing = documents.some((d) => d.status === 'processing')
+  useEffect(() => {
+    if (!processing) return
+    const timer = setInterval(refreshDocuments, 5000)
+    return () => clearInterval(timer)
+  }, [processing, refreshDocuments])
+
   return (
     <main className={page === 'evaluation' ? 'page page-wide' : 'page'}>
       <h1>CitationForge</h1>
@@ -73,20 +123,15 @@ function App() {
         <a href="#evaluation" aria-current={page === 'evaluation' ? 'page' : undefined}>Evaluation</a>
       </nav>
 
-      <div className={`status status-${status}`}>
-        <span className="dot" />
-        {status === 'checking' && 'Connecting to server…'}
-        {status === 'waking' && 'Waking up the free server, this can take up to a minute…'}
-        {status === 'online' && `Server online (${new Date(health.time).toLocaleTimeString()})`}
-        {status === 'offline' && 'Server offline. Is the Express server running?'}
-      </div>
-
-      {status === 'online' && (
-        <div className={`status status-${health.database === 'connected' ? 'online' : 'offline'}`}>
-          <span className="dot" />
-          Database: {health.database}
-        </div>
-      )}
+      <StatusBar
+        status={status}
+        health={health}
+        retrievalAwake={retrievalAwake}
+        onRetry={() => {
+          setStatus('checking')
+          setAttempt((n) => n + 1)
+        }}
+      />
 
       {status === 'online' && page === 'evaluation' && <EvaluationPage />}
 

@@ -8,7 +8,7 @@ export default function DocumentList({ documents, error, loading }) {
       <h2>Documents</h2>
 
       {error && <p className="message message-error">{error}</p>}
-      {!error && loading && documents.length === 0 && <p className="muted">Loading…</p>}
+      {!error && loading && documents.length === 0 && <p className="muted">Loading documents…</p>}
       {!error && !loading && documents.length === 0 && (
         <p className="muted">No documents yet. Upload a PDF above.</p>
       )}

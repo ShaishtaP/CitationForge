@@ -7,11 +7,13 @@ Docs:         http://localhost:8000/docs
 import hashlib
 import os
 import secrets
+import threading
 import time
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 load_dotenv()
@@ -21,12 +23,23 @@ from .chunking import STRATEGIES, chunk_document, config_id  # noqa: E402
 from .embeddings import get_embedder  # noqa: E402
 from .llm import LLMError, LLMNotConfigured, llm_status  # noqa: E402
 from .parsing import parse_pdf  # noqa: E402
-from .search import DEFAULT_CONFIG, MODES, default_mode, search  # noqa: E402
+from .search import DEFAULT_CONFIG, MODES, default_mode, search, search_status, warm_up  # noqa: E402
 from .storage import db_status, get_store  # noqa: E402
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB keeps the free tier healthy
 
-app = FastAPI(title="CitationForge retrieval service")
+# PyMuPDF must not be used by two threads at once, so uploads take turns reading their PDF.
+_pdf_lock = threading.Lock()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Everything before `yield` runs at startup. A thread, so /health answers straight away.
+    threading.Thread(target=warm_up, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="CitationForge retrieval service", lifespan=lifespan)
 
 
 def require_api_key(x_api_key: str | None = Header(None)):
@@ -49,12 +62,14 @@ def health():
         "service": "citationforge-retrieval",
         "database": db_status(),
         "embedder": get_embedder().name,
+        "search": search_status(),  # "loading" until the index is in memory
         "llm": llm_status(),
     }
 
 
 @app.post("/ingest", dependencies=protected)
-async def ingest(
+def ingest(
+    background: BackgroundTasks,
     file: UploadFile = File(..., description="A PDF file"),
     strategy: str = Form("paragraph"),
     size: int = Form(200, ge=20, le=2000, description="Max words per chunk"),
@@ -67,16 +82,22 @@ async def ingest(
     if strategy == "fixed" and overlap >= size:
         raise HTTPException(400, "overlap must be smaller than size")
 
-    data = await file.read()
+    # A plain `def` route runs in its own thread. As `async def`, embedding a big manual blocked
+    # everything else (questions, even /health) for a minute.
+    data = file.file.read()
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "PDF is larger than 20 MB")
 
     try:
-        doc = parse_pdf(data)
+        with _pdf_lock:
+            doc = parse_pdf(data)
     except ValueError as err:
         raise HTTPException(400, str(err)) from err
 
     chunks = chunk_document(doc, strategy, size, overlap)
+    if not chunks:
+        # Scanned pages are pictures of text. Saving them as "ready" would promise answers we can't give.
+        raise HTTPException(400, "No readable text in this PDF. Scanned pages don't work yet.")
     doc_id = doc_id or hashlib.sha256(data).hexdigest()[:16]
     config = config_id(strategy, size, overlap)
 
@@ -88,6 +109,7 @@ async def ingest(
         store = get_store()
         store.save_chunks(doc_id, config, embedder.name, chunks, vectors)
         stored_in = store.kind
+        background.add_task(warm_up)  # after the reply is sent: load the new chunks for searching
 
     return {
         "doc_id": doc_id,
@@ -97,7 +119,7 @@ async def ingest(
         "stripped_lines": doc.stripped_lines,  # running headers/footers removed before chunking
         "config_id": config,
         "chunk_count": len(chunks),
-        "avg_words": round(sum(c.word_count for c in chunks) / len(chunks), 1) if chunks else 0,
+        "avg_words": round(sum(c.word_count for c in chunks) / len(chunks), 1),
         # "saved" means kept for good (in MongoDB). Express treats anything else as not saved.
         "saved": stored_in == "mongodb",
         "stored_in": stored_in,  # "mongodb", "memory" (lost on restart) or None (save=false)

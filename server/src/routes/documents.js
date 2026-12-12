@@ -5,8 +5,17 @@ import mongoose from "mongoose";
 import multer from "multer";
 import DocumentModel from "../models/Document.js";
 import { ingestPdf } from "../services/retrieval.js";
+import { maxDocuments } from "../settings.js";
 
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // same 20 MB limit as the Python service
+
+const MAX_TITLE_LENGTH = 120;
+
+// Reading a PDF gets 3 minutes (see services/retrieval.js). A record still "processing" long
+// after that was cut off, e.g. because the free server restarted halfway.
+const STUCK_AFTER_MS = 5 * 60_000;
+const isStuck = (doc) =>
+  doc.status === "processing" && Date.now() - new Date(doc.updatedAt ?? 0).getTime() > STUCK_AFTER_MS;
 
 // multer reads the uploaded file into memory (req.file.buffer). We never write it to disk:
 // free hosts have no lasting disk, and we only need to pass it on to Python.
@@ -34,7 +43,13 @@ export function createDocumentsRouter({
   // GET /api/documents: newest first.
   router.get("/", async (req, res) => {
     const docs = await Document.find({}).sort({ createdAt: -1 });
-    res.json(docs);
+    res.json(
+      docs.map((doc) =>
+        isStuck(doc)
+          ? { ...toJson(doc), status: "failed", error: "Reading this PDF was interrupted. Upload it again." }
+          : toJson(doc)
+      )
+    );
   });
 
   // POST /api/documents: form field "file" (a PDF), optional "title".
@@ -56,7 +71,16 @@ export function createDocumentsRouter({
       return res.status(200).json({ ...toJson(existing), duplicate: true });
     }
 
-    const title = (req.body.title || "").trim() || file.originalname.replace(/\.pdf$/i, "");
+    if (existing?.status === "processing" && !isStuck(existing)) {
+      return res.status(409).json({ error: "That PDF is already being read. It will be ready soon." });
+    }
+    if (!existing && (await Document.countDocuments({ status: { $ne: "failed" } })) >= maxDocuments()) {
+      return res.status(409).json({
+        error: `This demo keeps up to ${maxDocuments()} PDFs, and that limit is reached. You can still ask about the ones listed.`,
+      });
+    }
+
+    const title = ((req.body.title || "").trim() || file.originalname.replace(/\.pdf$/i, "")).slice(0, MAX_TITLE_LENGTH);
 
     // Save "processing" first, so the list shows it while Python works.
     // upsert: create it, or reuse a record left over from a failed attempt.
@@ -79,13 +103,19 @@ export function createDocumentsRouter({
       );
       res.status(201).json(toJson(doc));
     } catch (err) {
+      if (err.status === 400) {
+        // This PDF can never work (e.g. a scan), so tell the uploader and forget it, rather than
+        // leaving a failed entry in a list everyone sees.
+        await Document.deleteOne({ docId });
+        return res.status(400).json({ error: err.message });
+      }
       const doc = await Document.findOneAndUpdate(
         { docId },
         { status: "failed", error: err.message },
         { returnDocument: "after" }
       );
-      // 502 = "a server behind me failed", which is what happened.
-      res.status(502).json({ ...toJson(doc), error: err.message });
+      // 502 = "a server behind me failed", unless we know something more exact (503 = waking up).
+      res.status(err.status ?? 502).json({ ...toJson(doc), error: err.message });
     }
   });
 

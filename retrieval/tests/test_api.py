@@ -1,3 +1,4 @@
+import pymupdf
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -52,3 +53,19 @@ def test_api_key_is_required_when_set(monkeypatch):
 def test_no_api_key_needed_when_unset(monkeypatch):
     monkeypatch.delenv("RETRIEVAL_API_KEY", raising=False)
     assert client.post("/search", json={"query": "boil water"}).status_code == 200
+
+
+def test_ingest_explains_pdfs_it_cannot_use(make_pdf, monkeypatch):
+    def error_for(pdf: bytes) -> str:
+        res = client.post("/ingest", files={"file": ("a.pdf", pdf)})
+        assert res.status_code == 400
+        return res.json()["detail"]
+
+    assert "No readable text" in error_for(make_pdf([[], []]))  # like a scan: pages, but no words
+
+    locked = pymupdf.open(stream=make_pdf([["Secret."]]), filetype="pdf")
+    locked = locked.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="pw", owner_pw="pw")
+    assert "password-protected" in error_for(locked)
+
+    monkeypatch.setattr("app.parsing.MAX_PAGES", 1)
+    assert "has 2 pages. The limit is 1" in error_for(make_pdf([["One."], ["Two."]]))

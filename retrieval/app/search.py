@@ -16,7 +16,9 @@ Loading from MongoDB is the slow part, so vectors and the BM25 index are kept in
 only rebuilt when the store says something changed (its `version` went up).
 """
 
+import logging
 import os
+import threading
 
 import numpy as np
 
@@ -32,6 +34,29 @@ RRF_K = 60  # the usual constant: it stops the very top ranks from dominating th
 
 # (config, model) -> (store, store version, matrix of vectors, chunk rows, BM25 index)
 _cache: dict[tuple[str, str], tuple] = {}
+# Only one thread loads at a time; a question that arrives meanwhile waits and then finds it cached.
+_load_lock = threading.Lock()
+_warming_up = False
+
+
+def warm_up() -> None:
+    """Load the model and the default index before anyone asks, so the first question isn't slow.
+    Runs when the service starts and after each upload."""
+    global _warming_up
+    _warming_up = True
+    try:
+        embedder = get_embedder()
+        embedder.embed_query("warm up")
+        _load(DEFAULT_CONFIG, embedder.name)
+    except Exception:
+        # E.g. the database is down. Don't stop the service: the next question tries again.
+        logging.getLogger(__name__).exception("Could not prepare the search index")
+    finally:
+        _warming_up = False
+
+
+def search_status() -> str:
+    return "loading" if _warming_up else "ready"
 
 
 def default_mode() -> str:
@@ -40,6 +65,11 @@ def default_mode() -> str:
 
 
 def _load(config: str, model: str) -> tuple[np.ndarray, list[dict], BM25Index]:
+    with _load_lock:
+        return _load_unlocked(config, model)
+
+
+def _load_unlocked(config: str, model: str) -> tuple[np.ndarray, list[dict], BM25Index]:
     store = get_store()
     cached = _cache.get((config, model))
     if cached and cached[0] is store and cached[1] == store.version:

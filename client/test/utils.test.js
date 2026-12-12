@@ -1,6 +1,7 @@
 // Run with: npm test (uses Node's built-in test runner, nothing to install).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { examplesFor } from '../src/examples.js'
 import {
   abstainLabel,
   checkPdfFile,
@@ -71,4 +72,13 @@ test('explains the citation check (gate 3)', () => {
   assert.match(supportNote({ status: 'checked', claims: [claim(true)] }).text, /second model/)
   assert.match(supportNote({ status: 'checked', claims: [claim(true), claim(false)] }).text, /1 sentence removed/)
   assert.match(supportNote({ status: 'checked', claims: [claim(false), claim(false)] }).text, /2 sentences removed/)
+})
+
+test('example questions only appear when their manual is ready', () => {
+  assert.deepEqual(examplesFor([]), [])
+  const nist = { filename: 'nist_cybersecurity_framework_2.0.pdf', status: 'ready' }
+  assert.equal(examplesFor([{ ...nist, status: 'processing' }]).length, 0)
+  const examples = examplesFor([nist])
+  assert.equal(examples.length, 2)
+  assert.ok(examples.some((e) => e.unanswerable))
 })

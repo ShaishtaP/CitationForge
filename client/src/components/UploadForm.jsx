@@ -1,6 +1,13 @@
 import { useRef, useState } from 'react'
 import { uploadDocument } from '../api.js'
 import { checkPdfFile } from '../utils.js'
+import Waiting from './Waiting.jsx'
+
+const WAITING_STEPS = [
+  { after: 0, text: 'Uploading and reading the PDF…' },
+  { after: 10, text: 'Preparing it for search. A 300-page manual takes a minute or two…' },
+  { after: 90, text: 'Still working. The free services are slow with big files…' },
+]
 
 // Pick a PDF, optionally give it a title, send it to Express.
 // onUploaded() lets the parent refresh the documents list afterwards.
@@ -42,9 +49,13 @@ export default function UploadForm({ onUploaded }) {
   return (
     <form className="card upload" onSubmit={handleSubmit}>
       <h2>Upload a PDF</h2>
+      <p className="muted small">
+        This is a shared demo without accounts: everyone can see and ask about what you upload, so don't use
+        private files.
+      </p>
 
       <label>
-        PDF file (up to 20 MB)
+        PDF file (up to 20 MB and 400 pages, with real text rather than scans)
         <input
           ref={fileInput}
           type="file"
@@ -60,16 +71,18 @@ export default function UploadForm({ onUploaded }) {
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          maxLength={120}
           placeholder="e.g. NIST Cybersecurity Framework"
           disabled={busy}
         />
       </label>
 
       <button type="submit" disabled={busy || !file}>
-        {busy ? 'Reading the PDF…' : 'Upload'}
+        {busy ? 'Uploading…' : 'Upload'}
       </button>
 
-      {message && <p className={`message message-${message.kind}`}>{message.text}</p>}
+      {busy && <Waiting steps={WAITING_STEPS} />}
+      {message && <p role="status" className={`message message-${message.kind}`}>{message.text}</p>}
     </form>
   )
 }

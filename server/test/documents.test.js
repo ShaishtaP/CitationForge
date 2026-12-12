@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../src/app.js";
 import { createDocumentsRouter } from "../src/routes/documents.js";
+import { RetrievalError } from "../src/services/retrieval.js";
 
 const PDF = Buffer.from("%PDF-1.4 tiny fake pdf");
 
@@ -13,6 +14,8 @@ function fakeDocumentModel() {
   return {
     rows,
     find: () => ({ sort: async () => [...rows.values()].reverse() }),
+    countDocuments: async () => [...rows.values()].filter((r) => r.status !== "failed").length,
+    deleteOne: async ({ docId }) => rows.delete(docId),
     findOne: async ({ docId }) => rows.get(docId) ?? null,
     findOneAndUpdate: async ({ docId }, update) => {
       const row = { ...(rows.get(docId) ?? { docId }), ...update };
@@ -158,5 +161,50 @@ test("GET lists uploaded documents", async () => {
     const list = await res.json();
     assert.equal(list.length, 1);
     assert.equal(list[0].status, "ready");
+  });
+});
+
+test("a PDF Python can't use is refused with the reason and not listed", async () => {
+  const ingest = async () => {
+    throw new RetrievalError("No readable text in this PDF.", 400);
+  };
+  await withServer({ ingest }, async ({ base, Document }) => {
+    const res = await fetch(base, { method: "POST", body: uploadForm() });
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error, "No readable text in this PDF.");
+    assert.equal(Document.rows.size, 0);
+  });
+});
+
+test("new PDFs are refused once the library is full, known ones aren't", async () => {
+  process.env.MAX_DOCUMENTS = "1";
+  try {
+    await withServer({}, async ({ base }) => {
+      assert.equal((await fetch(base, { method: "POST", body: uploadForm() })).status, 201);
+      const other = Buffer.from("%PDF-1.4 another one");
+      const full = await fetch(base, { method: "POST", body: uploadForm(other) });
+      assert.equal(full.status, 409);
+      assert.match((await full.json()).error, /up to 1 PDFs/);
+      assert.equal((await fetch(base, { method: "POST", body: uploadForm() })).status, 200);
+    });
+  } finally {
+    delete process.env.MAX_DOCUMENTS;
+  }
+});
+
+test("a PDF still being read isn't read twice, unless it got stuck", async () => {
+  const Document = fakeDocumentModel();
+  await withServer({ Document }, async ({ base }) => {
+    const { docId } = await (await fetch(base, { method: "POST", body: uploadForm() })).json();
+    const row = Document.rows.get(docId);
+
+    Object.assign(row, { status: "processing", updatedAt: new Date() });
+    assert.equal((await fetch(base, { method: "POST", body: uploadForm() })).status, 409);
+
+    row.updatedAt = new Date(Date.now() - 10 * 60_000); // the server restarted 10 minutes ago
+    const [listed] = await (await fetch(base)).json();
+    assert.equal(listed.status, "failed");
+    assert.match(listed.error, /interrupted/);
+    assert.equal((await fetch(base, { method: "POST", body: uploadForm() })).status, 201);
   });
 });
