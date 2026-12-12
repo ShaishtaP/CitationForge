@@ -51,8 +51,15 @@ function App() {
           data = await getHealth()
         }
         if (stopped) return
+        clearTimeout(wakingTimer)
         setHealth(data)
         setStatus('online')
+        // Show the page anyway if the database is down, and keep looking: the server retries too.
+        while (!stopped && !['connected', 'not configured'].includes(data.database)) {
+          await sleep(10_000)
+          data = await getHealth()
+          if (!stopped) setHealth(data)
+        }
       } catch {
         if (!stopped) setStatus('offline')
       }
@@ -98,10 +105,11 @@ function App() {
       .finally(() => setDocsLoading(false))
   }, [])
 
-  // Load the list once the server is known to be online.
+  // Load the list once the server is online, and again if the database comes back later.
+  const database = health?.database
   useEffect(() => {
     if (status === 'online') refreshDocuments()
-  }, [status, refreshDocuments])
+  }, [status, database, refreshDocuments])
 
   // A PDF someone is uploading right now: look again every few seconds until it's done.
   const processing = documents.some((d) => d.status === 'processing')

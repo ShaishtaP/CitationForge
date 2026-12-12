@@ -57,6 +57,6 @@ Things only you can do: creating accounts, passwords, API keys, downloads. The d
 - [x] **Day 23 (Wed 9 Dec):** Charts and per-question drill-down. *Done when:* you can see which questions failed and why. *(Done 12 Dec, checked in the browser on desktop and phone sizes.)*
 - [x] **Day 24 (Thu 10 Dec):** Tune on the dev set, then run the test set once. At most two full runs a day fit Groq's free limit. *Done when:* final numbers recorded. *(Done 12 Dec: hybrid, 5 passages, threshold 0.60. Test set: 100% of unanswerable questions refused, 86% of answerable ones answered, recall@5 93%, citation support 95%.)*
 - [x] **Day 25 (Fri 11 Dec):** Polish: loading states, errors, mobile layout, upload limits, preloaded manuals. *Done when:* the demo feels finished. *(Done 12 Dec: both manuals and example questions are ready to use, limits per visitor and per PDF, clearer waiting and error messages.)*
-- [ ] **Day 26 (Sat 12 Dec):** README with architecture diagram, metrics table and GIF; make the repo public. *Done when:* the repo is recruiter-ready.
+- [~] **Day 26 (Sat 12 Dec):** README with architecture diagram, metrics table and GIF; make the repo public. *Done when:* the repo is recruiter-ready. *(README, diagrams and GIF done 12 Dec; Git history checked for secrets. Making it public waits for the user's OK.)*
 - [ ] **Day 27 (Sun 13 Dec):** Resume bullets and a final live check (including how long the status line takes to say "Ready", and that two visitors don't share one question limit). *Done when:* done!
 - [ ] **Day 28 (Mon 14 Dec):** Catch-up.

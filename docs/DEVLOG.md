@@ -571,3 +571,14 @@ With 29 answerable questions, one question is about 3 points, so small differenc
 **No more tuning against these questions.** The two fixes worth trying later are better search for definitions and a less picky checker. They would need *new* test questions to be measured fairly.
 
 The report is in `retrieval/eval/runs/` (the only one committed) and in the Evaluation tab.
+
+## Day 26: a README for recruiters (2026-12-12)
+
+- **README rewritten:** what it does, a demo GIF and the test results come first; setup and details come later. It also says what the app gets wrong.
+- **Two diagrams** (the services, and the path of one question through the three gates), written in Mermaid, which GitHub draws from text.
+- **`docs/demo.gif`** was recorded from the real app: a cited answer, a refusal, and the test results.
+- **Checked the whole Git history for secrets** before going public: the real keys and passwords in the `.env` files appear nowhere, and the commits only show GitHub's no-reply email.
+
+**Two problems found while recording**
+- If the database was unreachable when the page opened, the page kept saying so even after the server had reconnected. It now keeps checking.
+- `npm run dev` sometimes restarted the server in the middle of a question, because Windows reported changes inside `node_modules`. It now watches only `src`.
