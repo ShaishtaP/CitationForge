@@ -545,3 +545,29 @@ Search settings can be compared without any AI calls, so I added `cli_tune.py`. 
 - **Threshold 0.60:** it stops 6 of the 15 unanswerable questions before any AI call and loses no answerable one. The lowest answerable score was 0.67, so there's room to spare.
 
 With 29 answerable questions, one question is about 3 points, so small differences here mean little.
+
+### The test set, run once
+
+| | dev, same settings (44 questions) | **test (43 questions)** |
+|---|---|---|
+| right page found (recall@5) | 93% | **93%** (26 of 28) |
+| right decision to answer or refuse | 98% | **91%** (39 of 43) |
+| answered when the manuals cover it | 97% | **86%** (24 of 28) |
+| refused when they don't | 100% | **100%** (15 of 15) |
+| citations that back their sentence | 95% | **95%** (40 of 42) |
+| typical / slow answer (median / p95) | 2.3 s / 6.2 s | 3.7 s / 9.6 s |
+| tokens per question | about 2,330 | about 2,170 |
+
+**What the numbers say**
+- **No made-up answers.** All 15 questions the manuals don't cover were refused, as on dev.
+- **It refuses too often.** The 98% on dev was a bit flattering, which is exactly why a test set exists. The four questions it should have answered:
+  - **nasa-01, nasa-02** (how NASA defines "systems engineering" and "a system"): search missed the right page, so the AI said it didn't have enough evidence. Refusing was the right reaction to the wrong passages.
+  - **nist-11** (the three components of CSF 2.0): the right page was found and the answer was right, but the checking model rejected it because the passage didn't name "CSF 2.0". Too picky.
+  - **nasa-07** (the systems engineer's dilemma): the answer "performance must be reduced" was right but left out the condition, so the checking model rejected it.
+- **Slower than dev** because Groq took longer to reply that evening (the answering model's typical time went from 1.1 s to 2.2 s). The search itself takes 7 ms.
+
+**How far to trust this:** 43 questions is a small set, so one question is 2 to 4 points. The AI's wording also varies between runs: one dev question was refused once and answered four times with the same settings. "Answered" means it answered with checked citations; whether each answer is complete wasn't marked by hand.
+
+**No more tuning against these questions.** The two fixes worth trying later are better search for definitions and a less picky checker. They would need *new* test questions to be measured fairly.
+
+The report is in `retrieval/eval/runs/` (the only one committed) and in the Evaluation tab.

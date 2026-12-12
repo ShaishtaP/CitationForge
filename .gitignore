@@ -24,4 +24,6 @@ Thumbs.db
 
 # Evaluation: cached vectors and run reports (runs are stored in MongoDB from Day 20)
 retrieval/eval/.cache/
-retrieval/eval/runs/
+retrieval/eval/runs/*
+# The one-time test run is the published result, so that one is kept.
+!retrieval/eval/runs/*-test-*.json

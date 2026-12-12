@@ -146,7 +146,23 @@ LLM settings live in `retrieval/.env`: `LLM_PROVIDER=groq` (default, `openai/gpt
 
 ## Evaluation
 
-87 questions about two public-domain manuals: 57 they answer (each with its page and a word-for-word fact) and 30 they don't. They're split into a *dev* set for tuning and a frozen *test* set that runs once, at the end.
+87 questions about two public-domain manuals: 57 they answer (each with its page and a word-for-word fact) and 30 they don't. They're split into a *dev* set for tuning and a frozen *test* set that ran once, at the end.
+
+**Test results** (12 Dec 2026, 43 questions: 28 answerable, 15 not; hybrid search, 5 passages, all three gates on):
+
+| Metric | Result |
+| --- | --- |
+| Refused when the manuals have no answer | **100%** (15 of 15) |
+| Answered when they do | 86% (24 of 28) |
+| Right decision overall (abstention accuracy) | 91% |
+| Right page found (recall@5) | 93% |
+| Citations that back their sentence | 95% (judged by the second model) |
+| Time per question | 3.7 s typical, 9.6 s slow (p95) |
+| Cost | $0 on the free tier; about $0.0004 per question at example paid prices |
+
+It never made up an answer, but it is sometimes too careful: two refusals came from missing the right page, and two from a strict citation check. The set is small, so one question moves a score by 2 to 4 points. [The full story](docs/DEVLOG.md#day-24-tuning-then-the-one-time-test-2026-12-12).
+
+What each metric means:
 
 | Metric | Question it answers |
 | --- | --- |
@@ -158,7 +174,8 @@ LLM settings live in `retrieval/.env`: `LLM_PROVIDER=groq` (default, `openai/gpt
 
 ```bash
 cd retrieval
-python cli_eval.py --mode hybrid --save     # run the dev set and save it to MongoDB (Express must be running)
+python cli_tune.py                          # compare search settings on the dev set, no AI calls
+python cli_eval.py --save                   # run the dev set and save it to MongoDB (Express must be running)
 python cli_eval.py --upload eval/runs/*.json # save runs you already have
 ```
 

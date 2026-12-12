@@ -1,0 +1,3523 @@
+{
+  "split": "test",
+  "settings": {
+    "k": 5,
+    "mode": "hybrid",
+    "min_score": 0.6,
+    "check_support": true
+  },
+  "embedding_model": "bge-small-en-v1.5",
+  "started_at": "20261212-143105",
+  "duration_s": 481.9,
+  "summary": {
+    "questions": 43,
+    "errors": 0,
+    "recall_at_k": 0.929,
+    "abstention_accuracy": 0.907,
+    "answered_when_answerable": 0.857,
+    "refused_when_unanswerable": 1.0,
+    "false_refusals": 4,
+    "false_answers": 0,
+    "refusal_reasons": {
+      "unsupported_citations": 2,
+      "insufficient_evidence": 13,
+      "low_retrieval_score": 4
+    },
+    "citation_support_rate": 0.952,
+    "citations_checked": 42,
+    "claims_removed": 4,
+    "support_check_failures": 0,
+    "latency_ms": {
+      "median": 3747.2,
+      "p95": 9582.8,
+      "mean_llm": 2277.7
+    },
+    "tokens": {
+      "prompt": 73498,
+      "completion": 19844,
+      "per_question": 2170.7
+    },
+    "llm_calls": 39,
+    "estimated_cost_usd": {
+      "free_tier": 0.0,
+      "at_example_prices": 0.01727,
+      "example_prices_per_million": {
+        "input": 0.1,
+        "output": 0.5
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "nist-01",
+      "question": "What are the six Functions of the NIST Cybersecurity Framework Core?",
+      "doc": "nist",
+      "expected_pages": [
+        8
+      ],
+      "expected_facts": [
+        "GOVERN",
+        "IDENTIFY",
+        "PROTECT",
+        "DETECT",
+        "RESPOND",
+        "RECOVER"
+      ],
+      "answerable": true,
+      "kind": "list",
+      "error": null,
+      "wall_ms": 4032.3,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "The six Functions of the NIST Cybersecurity Framework Core are GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER.[5]",
+      "top_score": 0.7945,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          19,
+          20
+        ],
+        [
+          "nist",
+          1,
+          2
+        ],
+        [
+          "nist",
+          2,
+          3
+        ],
+        [
+          "nist",
+          5,
+          6
+        ],
+        [
+          "nist",
+          8,
+          8
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "The six Functions of the NIST Cybersecurity Framework Core are GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER.[5]",
+            "group": 0,
+            "citations": [
+              5
+            ],
+            "supporting": [
+              5
+            ],
+            "supported": true,
+            "reason": "Passage lists exactly those six Functions"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          8,
+          8
+        ]
+      ],
+      "prompt_tokens": 1841,
+      "completion_tokens": 293,
+      "latency_ms": {
+        "retrieval": 118.0,
+        "llm": 2721.3,
+        "support": 1192.7,
+        "total": 4032.3
+      }
+    },
+    {
+      "id": "nist-03",
+      "question": "Which Function is about understanding the organization's current cybersecurity risks?",
+      "doc": "nist",
+      "expected_pages": [
+        8
+      ],
+      "expected_facts": [
+        "IDENTIFY",
+        "current cybersecurity risks are understood"
+      ],
+      "answerable": true,
+      "kind": "fact",
+      "error": null,
+      "wall_ms": 3983.1,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "The IDENTIFY (ID) Function is about understanding the organization’s current cybersecurity risks.[1]",
+      "top_score": 0.8305,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          8,
+          9
+        ],
+        [
+          "nist",
+          30,
+          30
+        ],
+        [
+          "nist",
+          15,
+          15
+        ],
+        [
+          "nist",
+          6,
+          7
+        ],
+        [
+          "nist",
+          9,
+          9
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "The IDENTIFY (ID) Function is about understanding the organization’s current cybersecurity risks.[1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage defines IDENTIFY as understanding current risks"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          8,
+          9
+        ]
+      ],
+      "prompt_tokens": 1871,
+      "completion_tokens": 263,
+      "latency_ms": {
+        "retrieval": 8.7,
+        "llm": 2685.7,
+        "support": 1288.6,
+        "total": 3983.1
+      }
+    },
+    {
+      "id": "nist-05",
+      "question": "What does the DETECT function make possible?",
+      "doc": "nist",
+      "expected_pages": [
+        9
+      ],
+      "expected_facts": [
+        "timely discovery and analysis of anomalies, indicators of compromise"
+      ],
+      "answerable": true,
+      "kind": "purpose",
+      "error": null,
+      "wall_ms": 13645.1,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "The DETECT function makes possible the timely discovery and analysis of anomalies, indicators of compromise, and other potentially adverse events, thereby supporting incident response and recovery activities. [1][2]",
+      "top_score": 0.6743,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          9,
+          9
+        ],
+        [
+          "nist",
+          9,
+          10
+        ],
+        [
+          "nist",
+          25,
+          26
+        ],
+        [
+          "nasa",
+          190,
+          190
+        ],
+        [
+          "nasa",
+          87,
+          88
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "The DETECT function makes possible the timely discovery and analysis of anomalies, indicators of compromise, and other potentially adverse events, thereby supporting incident response and recovery activities. [1][2]",
+            "group": 0,
+            "citations": [
+              1,
+              2
+            ],
+            "supporting": [
+              1,
+              2
+            ],
+            "supported": true,
+            "reason": "Passages state timely discovery/analysis and support for response/recovery"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 2,
+        "citations_supported": 2
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          9,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "prompt_tokens": 2265,
+      "completion_tokens": 801,
+      "latency_ms": {
+        "retrieval": 7.0,
+        "llm": 2589.5,
+        "support": 2015.7,
+        "total": 4612.4
+      }
+    },
+    {
+      "id": "nist-06",
+      "question": "Which outcomes fall under the RESPOND function?",
+      "doc": "nist",
+      "expected_pages": [
+        9
+      ],
+      "expected_facts": [
+        "incident management, analysis, mitigation, reporting, and communication"
+      ],
+      "answerable": true,
+      "kind": "list",
+      "error": null,
+      "wall_ms": 14656.9,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "The RESPOND function includes outcomes such as incident management, analysis, mitigation, reporting, and communication.[1]",
+      "top_score": 0.6886,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          9,
+          9
+        ],
+        [
+          "nist",
+          9,
+          10
+        ],
+        [
+          "nist",
+          8,
+          8
+        ],
+        [
+          "nasa",
+          80,
+          81
+        ],
+        [
+          "nist",
+          31,
+          31
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "The RESPOND function includes outcomes such as incident management, analysis, mitigation, reporting, and communication.[1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage lists those exact outcomes"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          9,
+          9
+        ]
+      ],
+      "prompt_tokens": 1836,
+      "completion_tokens": 393,
+      "latency_ms": {
+        "retrieval": 7.4,
+        "llm": 2841.8,
+        "support": 2155.9,
+        "total": 5005.2
+      }
+    },
+    {
+      "id": "nist-07",
+      "question": "What is the RECOVER function for?",
+      "doc": "nist",
+      "expected_pages": [
+        9
+      ],
+      "expected_facts": [
+        "Assets and operations affected by a cybersecurity incident are restored",
+        "timely restoration of normal operations"
+      ],
+      "answerable": true,
+      "kind": "purpose",
+      "error": null,
+      "wall_ms": 10709.1,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "The RECOVER function restores assets and operations affected by a cybersecurity incident, ensuring a timely return to normal operations, verifying the integrity of backups and restored assets, and coordinating communication with stakeholders during recovery efforts. [2][3][4]",
+      "top_score": 0.7211,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          9,
+          10
+        ],
+        [
+          "nist",
+          9,
+          9
+        ],
+        [
+          "nist",
+          27,
+          28
+        ],
+        [
+          "nist",
+          28,
+          29
+        ],
+        [
+          "nist",
+          9,
+          9
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "The RECOVER function restores assets and operations affected by a cybersecurity incident, ensuring a timely return to normal operations, verifying the integrity of backups and restored assets, and coordinating communication with stakeholders during recovery efforts. [2][3][4]",
+            "group": 0,
+            "citations": [
+              2,
+              3,
+              4
+            ],
+            "supporting": [
+              2,
+              3,
+              4
+            ],
+            "supported": true,
+            "reason": "All claim elements found in passages 2,3,4"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 3,
+        "citations_supported": 3
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          9,
+          9
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ]
+      ],
+      "prompt_tokens": 2441,
+      "completion_tokens": 643,
+      "latency_ms": {
+        "retrieval": 6.9,
+        "llm": 2708.5,
+        "support": 2271.4,
+        "total": 4986.9
+      }
+    },
+    {
+      "id": "nist-10",
+      "question": "Which Functions help prevent and prepare for incidents, and which help discover and manage them?",
+      "doc": "nist",
+      "expected_pages": [
+        10
+      ],
+      "expected_facts": [
+        "GOVERN, IDENTIFY, and PROTECT outcomes help prevent and prepare for incidents",
+        "GOVERN, DETECT, RESPOND, and RECOVER outcomes help discover and manage incidents"
+      ],
+      "answerable": true,
+      "kind": "comparison",
+      "error": null,
+      "wall_ms": 12430.9,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "GOVERN, IDENTIFY, and PROTECT help prevent and prepare for incidents, while GOVERN, DETECT, RESPOND, and RECOVER help discover and manage them. [1]",
+      "top_score": 0.7748,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          9,
+          10
+        ],
+        [
+          "nist",
+          9,
+          9
+        ],
+        [
+          "nist",
+          26,
+          27
+        ],
+        [
+          "nist",
+          15,
+          15
+        ],
+        [
+          "nist",
+          27,
+          28
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "GOVERN, IDENTIFY, and PROTECT help prevent and prepare for incidents, while GOVERN, DETECT, RESPOND, and RECOVER help discover and manage them. [1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage states exactly that."
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          9,
+          10
+        ]
+      ],
+      "prompt_tokens": 2068,
+      "completion_tokens": 405,
+      "latency_ms": {
+        "retrieval": 10.6,
+        "llm": 1216.3,
+        "support": 2520.2,
+        "total": 3747.2
+      }
+    },
+    {
+      "id": "nist-11",
+      "question": "What three main components does CSF 2.0 consist of?",
+      "doc": "nist",
+      "expected_pages": [
+        6
+      ],
+      "expected_facts": [
+        "CSF Core",
+        "CSF Organizational Profiles",
+        "CSF Tiers"
+      ],
+      "answerable": true,
+      "kind": "list",
+      "error": null,
+      "wall_ms": 13898.3,
+      "abstained": true,
+      "abstain_reason": "unsupported_citations",
+      "answer": "I drafted an answer, but the cited pages didn't back it up, so I won't guess.",
+      "top_score": 0.7225,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          1,
+          2
+        ],
+        [
+          "nist",
+          5,
+          6
+        ],
+        [
+          "nist",
+          20,
+          20
+        ],
+        [
+          "nist",
+          7,
+          7
+        ],
+        [
+          "nist",
+          6,
+          6
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "CSF 2.0 consists of the CSF Core, CSF Organizational Profiles, and CSF Tiers.[5]",
+            "group": 0,
+            "citations": [
+              5
+            ],
+            "supporting": [
+              5
+            ],
+            "supported": false,
+            "reason": "Passage lists components but not CSF 2.0"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 2044,
+      "completion_tokens": 592,
+      "latency_ms": {
+        "retrieval": 8.3,
+        "llm": 4142.9,
+        "support": 1260.5,
+        "total": 5411.8
+      }
+    },
+    {
+      "id": "nist-14",
+      "question": "What are the steps for creating and using an Organizational Profile?",
+      "doc": "nist",
+      "expected_pages": [
+        12
+      ],
+      "expected_facts": [
+        "Scope the Organizational Profile",
+        "Gather the information needed",
+        "Create the Organizational Profile",
+        "Analyze the gaps between the Current and Target Profiles",
+        "Implement the action plan"
+      ],
+      "answerable": true,
+      "kind": "list",
+      "error": null,
+      "wall_ms": 21865.0,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "1. Scope the Organizational Profile. [1] 2. Gather the information needed to prepare the Organizational Profile. [1] 3. Create the Organizational Profile. [1]",
+      "top_score": 0.8165,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          12,
+          12
+        ],
+        [
+          "nist",
+          11,
+          11
+        ],
+        [
+          "nist",
+          12,
+          12
+        ],
+        [
+          "nist",
+          13,
+          14
+        ],
+        [
+          "nist",
+          10,
+          11
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "1. Scope the Organizational Profile.",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Step 1 explicitly scopes the Organizational Profile."
+          },
+          {
+            "text": "2. Gather the information needed to prepare the Organizational Profile.",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Step 2 describes gathering information for the profile."
+          },
+          {
+            "text": "3. Create the Organizational Profile.",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Step 3 states creating the Organizational Profile."
+          },
+          {
+            "text": "4. Analyze the gaps between the Current and Target Profiles, and create an action plan.",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [],
+            "supported": false,
+            "reason": "Passage does not mention gap analysis or action plan."
+          },
+          {
+            "text": "5. Implement the action plan, and update the Organizational Profile. [1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [],
+            "supported": false,
+            "reason": "Passage does not mention implementing plan or updating profile."
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          12,
+          12
+        ]
+      ],
+      "prompt_tokens": 1948,
+      "completion_tokens": 735,
+      "latency_ms": {
+        "retrieval": 7.3,
+        "llm": 2884.6,
+        "support": 2153.4,
+        "total": 5045.4
+      }
+    },
+    {
+      "id": "nist-18",
+      "question": "What are Quick-Start Guides?",
+      "doc": "nist",
+      "expected_pages": [
+        14
+      ],
+      "expected_facts": [
+        "brief documents on specific CSF-related topics"
+      ],
+      "answerable": true,
+      "kind": "definition",
+      "error": null,
+      "wall_ms": 13843.2,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Quick‑Start Guides (QSGs) are brief, audience‑tailored documents that distill specific portions of the NIST CSF into actionable first steps, helping organizations implement the framework and improve their cybersecurity posture. [1] They are part of the CSF’s online resource portfolio, offering initial ways to use the CSF and inviting deeper exploration of related resources. [2][4] QSGs are revised on their own timelines, with new guides added as needed, and they also provide guidance on transitioning from earlier CSF versions to 2.0. [1][4]",
+      "top_score": 0.7425,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          14,
+          15
+        ],
+        [
+          "nist",
+          5,
+          5
+        ],
+        [
+          "nist",
+          13,
+          14
+        ],
+        [
+          "nist",
+          6,
+          6
+        ],
+        [
+          "nist",
+          2,
+          3
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Quick‑Start Guides (QSGs) are brief, audience‑tailored documents that distill specific portions of the NIST CSF into actionable first steps, helping organizations implement the framework and improve their cybersecurity posture.",
+            "group": 0,
+            "citations": [
+              1,
+              2,
+              4
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passages describe brief, audience‑tailored, actionable first‑step guides."
+          },
+          {
+            "text": "They are part of the CSF’s online resource portfolio, offering initial ways to use the CSF and inviting deeper exploration of related resources.",
+            "group": 0,
+            "citations": [
+              1,
+              2,
+              4
+            ],
+            "supporting": [
+              2,
+              4
+            ],
+            "supported": true,
+            "reason": "Passages state QSGs are online resources offering initial use."
+          },
+          {
+            "text": "QSGs are revised on their own timelines, with new guides added as needed, and they also provide guidance on transitioning from earlier CSF versions to 2.0. [1][2][4]",
+            "group": 0,
+            "citations": [
+              1,
+              2,
+              4
+            ],
+            "supporting": [
+              1,
+              4
+            ],
+            "supported": true,
+            "reason": "Passages note independent revisions, new guides, and version transition guidance."
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 3,
+        "citations_supported": 3
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          14,
+          15
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "prompt_tokens": 2244,
+      "completion_tokens": 1574,
+      "latency_ms": {
+        "retrieval": 7.2,
+        "llm": 9853.0,
+        "support": 3982.8,
+        "total": 13843.2
+      }
+    },
+    {
+      "id": "nist-20",
+      "question": "What information do practitioners give managers and executives about the cybersecurity posture?",
+      "doc": "nist",
+      "expected_pages": [
+        16
+      ],
+      "expected_facts": [
+        "key performance indicators, key risk indicators"
+      ],
+      "answerable": true,
+      "kind": "fact",
+      "error": null,
+      "wall_ms": 3477.0,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Practitioners provide managers and executives with key performance indicators and key risk indicators that reflect the organization’s cybersecurity posture, as well as updates, insights, and concerns about the implementation and operation of cybersecurity technologies. [2][3]",
+      "top_score": 0.7762,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          16,
+          16
+        ],
+        [
+          "nist",
+          16,
+          17
+        ],
+        [
+          "nist",
+          15,
+          15
+        ],
+        [
+          "nist",
+          30,
+          30
+        ],
+        [
+          "nist",
+          2,
+          3
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Practitioners provide managers and executives with key performance indicators and key risk indicators that reflect the organization’s cybersecurity posture, as well as updates, insights, and concerns about the implementation and operation of cybersecurity technologies. [2][3]",
+            "group": 0,
+            "citations": [
+              2,
+              3
+            ],
+            "supporting": [
+              2,
+              3
+            ],
+            "supported": true,
+            "reason": "Passages 2 and 3 together cover KPI/KRI provision and sharing updates/insights/concerns"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 2,
+        "citations_supported": 2
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          16,
+          17
+        ],
+        [
+          15,
+          15
+        ]
+      ],
+      "prompt_tokens": 2067,
+      "completion_tokens": 729,
+      "latency_ms": {
+        "retrieval": 6.9,
+        "llm": 1356.9,
+        "support": 2113.0,
+        "total": 3477.0
+      }
+    },
+    {
+      "id": "nist-21",
+      "question": "What is cybersecurity supply chain risk management (C-SCRM)?",
+      "doc": "nist",
+      "expected_pages": [
+        18
+      ],
+      "expected_facts": [
+        "systematic process for managing exposure to cybersecurity risk throughout supply chains"
+      ],
+      "answerable": true,
+      "kind": "definition",
+      "error": null,
+      "wall_ms": 10877.4,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "C‑SCRM is a systematic process for managing exposure to cybersecurity risk throughout supply chains and developing appropriate response strategies, policies, processes, and procedures. [1] The CSF subcategories connect outcomes focused purely on cybersecurity with those focused on C‑SCRM, and SP 800‑161r1 provides in‑depth information on C‑SCRM. [1]",
+      "top_score": 0.9065,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          18,
+          19
+        ],
+        [
+          "nist",
+          22,
+          22
+        ],
+        [
+          "nist",
+          22,
+          23
+        ],
+        [
+          "nist",
+          8,
+          9
+        ],
+        [
+          "nist",
+          16,
+          16
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "C‑SCRM is a systematic process for managing exposure to cybersecurity risk throughout supply chains and developing appropriate response strategies, policies, processes, and procedures.",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage defines C‑SCRM exactly"
+          },
+          {
+            "text": "The CSF subcategories connect outcomes focused purely on cybersecurity with those focused on C‑SCRM, and SP 800‑161r1 provides in‑depth information on C‑SCRM. [1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage states subcategories connect outcomes and SP800‑161r1 depth"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          18,
+          19
+        ]
+      ],
+      "prompt_tokens": 2248,
+      "completion_tokens": 876,
+      "latency_ms": {
+        "retrieval": 7.6,
+        "llm": 1557.3,
+        "support": 1705.8,
+        "total": 3270.8
+      }
+    },
+    {
+      "id": "nist-23",
+      "question": "What must be checked before backups are used to restore systems after an incident?",
+      "doc": "nist",
+      "expected_pages": [
+        28
+      ],
+      "expected_facts": [
+        "integrity of backups and other restoration assets is verified before using"
+      ],
+      "answerable": true,
+      "kind": "fact",
+      "error": null,
+      "wall_ms": 16824.0,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Before using backups to restore systems, the integrity of the backups and other restoration assets must be verified to ensure they are reliable and uncorrupted.[1]",
+      "top_score": 0.692,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nist",
+          27,
+          28
+        ],
+        [
+          "nist",
+          26,
+          27
+        ],
+        [
+          "nist",
+          9,
+          9
+        ],
+        [
+          "nasa",
+          166,
+          167
+        ],
+        [
+          "nist",
+          28,
+          29
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Before using backups to restore systems, the integrity of the backups and other restoration assets must be verified to ensure they are reliable and uncorrupted.[1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage states integrity verified before restoration"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          27,
+          28
+        ]
+      ],
+      "prompt_tokens": 2225,
+      "completion_tokens": 366,
+      "latency_ms": {
+        "retrieval": 7.9,
+        "llm": 2440.6,
+        "support": 1413.8,
+        "total": 3862.5
+      }
+    },
+    {
+      "id": "nasa-01",
+      "question": "How does NASA define systems engineering?",
+      "doc": "nasa",
+      "expected_pages": [
+        13
+      ],
+      "expected_facts": [
+        "methodical, multi-disciplinary approach for the design, realization, technical management, operations, and retirement of a system"
+      ],
+      "answerable": true,
+      "kind": "definition",
+      "error": null,
+      "wall_ms": 10576.0,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.8215,
+      "found_page": false,
+      "passage_pages": [
+        [
+          "nasa",
+          8,
+          8
+        ],
+        [
+          "nasa",
+          126,
+          127
+        ],
+        [
+          "nasa",
+          11,
+          11
+        ],
+        [
+          "nasa",
+          8,
+          8
+        ],
+        [
+          "nasa",
+          11,
+          12
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1385,
+      "completion_tokens": 152,
+      "latency_ms": {
+        "retrieval": 6.3,
+        "llm": 1179.2,
+        "support": 0.0,
+        "total": 1185.5
+      }
+    },
+    {
+      "id": "nasa-02",
+      "question": "What counts as a system according to the NASA handbook?",
+      "doc": "nasa",
+      "expected_pages": [
+        13
+      ],
+      "expected_facts": [
+        "combination of elements that function together to produce the capability required to meet a need"
+      ],
+      "answerable": true,
+      "kind": "definition",
+      "error": null,
+      "wall_ms": 12354.4,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.8001,
+      "found_page": false,
+      "passage_pages": [
+        [
+          "nasa",
+          11,
+          11
+        ],
+        [
+          "nasa",
+          8,
+          8
+        ],
+        [
+          "nasa",
+          11,
+          12
+        ],
+        [
+          "nasa",
+          8,
+          8
+        ],
+        [
+          "nasa",
+          275,
+          276
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1460,
+      "completion_tokens": 182,
+      "latency_ms": {
+        "retrieval": 6.0,
+        "llm": 1582.5,
+        "support": 0.0,
+        "total": 1588.5
+      }
+    },
+    {
+      "id": "nasa-03",
+      "question": "What are the three sets of common technical processes in NPR 7123.1?",
+      "doc": "nasa",
+      "expected_pages": [
+        15
+      ],
+      "expected_facts": [
+        "17 common technical processes",
+        "system design, product realization, and technical management"
+      ],
+      "answerable": true,
+      "kind": "list",
+      "error": null,
+      "wall_ms": 22370.0,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "The three sets of common technical processes in NPR 7123.1 are system design, product realization, and technical management.[1]",
+      "top_score": 0.8225,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          15,
+          16
+        ],
+        [
+          "nasa",
+          239,
+          240
+        ],
+        [
+          "nasa",
+          15,
+          15
+        ],
+        [
+          "nasa",
+          271,
+          272
+        ],
+        [
+          "nasa",
+          126,
+          127
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "The three sets of common technical processes in NPR 7123.1 are system design, product realization, and technical management.[1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage lists those three sets exactly"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          15,
+          16
+        ]
+      ],
+      "prompt_tokens": 2276,
+      "completion_tokens": 273,
+      "latency_ms": {
+        "retrieval": 6.9,
+        "llm": 2991.4,
+        "support": 6584.4,
+        "total": 9582.8
+      }
+    },
+    {
+      "id": "nasa-07",
+      "question": "According to the systems engineer's dilemma, what must give if you reduce cost while keeping risk constant?",
+      "doc": "nasa",
+      "expected_pages": [
+        22
+      ],
+      "expected_facts": [
+        "To reduce cost at constant risk, performance must be reduced"
+      ],
+      "answerable": true,
+      "kind": "reasoning",
+      "error": null,
+      "wall_ms": 9469.0,
+      "abstained": true,
+      "abstain_reason": "unsupported_citations",
+      "answer": "I drafted an answer, but the cited pages didn't back it up, so I won't guess.",
+      "top_score": 0.8035,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          21,
+          22
+        ],
+        [
+          "nasa",
+          79,
+          79
+        ],
+        [
+          "nasa",
+          148,
+          149
+        ],
+        [
+          "nasa",
+          81,
+          81
+        ],
+        [
+          "nasa",
+          78,
+          78
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Performance must be reduced [1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [],
+            "supported": false,
+            "reason": "Passage gives conditional, not absolute, statements"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1849,
+      "completion_tokens": 411,
+      "latency_ms": {
+        "retrieval": 8.5,
+        "llm": 2331.7,
+        "support": 1559.1,
+        "total": 3899.3
+      }
+    },
+    {
+      "id": "nasa-08",
+      "question": "What is a Key Decision Point in the NASA life cycle?",
+      "doc": "nasa",
+      "expected_pages": [
+        27
+      ],
+      "expected_facts": [
+        "Key Decision Points",
+        "determines the readiness of a program/project to progress to the next phase"
+      ],
+      "answerable": true,
+      "kind": "definition",
+      "error": null,
+      "wall_ms": 9101.3,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "A Key Decision Point (KDP) is an event at which the decision authority determines the readiness of a program or project to progress to the next phase of the life cycle (or to the next KDP), providing natural \"go\" or \"no‑go\" decisions. [1]",
+      "top_score": 0.7925,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          27,
+          27
+        ],
+        [
+          "nasa",
+          26,
+          27
+        ],
+        [
+          "nasa",
+          18,
+          19
+        ],
+        [
+          "nasa",
+          27,
+          28
+        ],
+        [
+          "nasa",
+          32,
+          33
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "A Key Decision Point (KDP) is an event at which the decision authority determines the readiness of a program or project to progress to the next phase of the life cycle (or to the next KDP), providing natural \"go\" or \"no‑go\" decisions. [1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage defines KDP exactly as claim states"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          27,
+          27
+        ]
+      ],
+      "prompt_tokens": 2141,
+      "completion_tokens": 507,
+      "latency_ms": {
+        "retrieval": 6.3,
+        "llm": 1579.6,
+        "support": 1817.3,
+        "total": 3403.3
+      }
+    },
+    {
+      "id": "nasa-15",
+      "question": "What is the purpose of Phase D?",
+      "doc": "nasa",
+      "expected_pages": [
+        39
+      ],
+      "expected_facts": [
+        "assemble, integrate, verify, validate, and launch the system"
+      ],
+      "answerable": true,
+      "kind": "purpose",
+      "error": null,
+      "wall_ms": 13316.5,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Phase D’s purpose is to assemble, integrate, verify, validate, and launch the system, preparing for the Flight Readiness Review (FRR) and Mission Readiness Review (MRR) and conducting final integration and launch activities. [1]",
+      "top_score": 0.7516,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          39,
+          39
+        ],
+        [
+          "nasa",
+          40,
+          41
+        ],
+        [
+          "nasa",
+          41,
+          41
+        ],
+        [
+          "nasa",
+          35,
+          36
+        ],
+        [
+          "nasa",
+          19,
+          20
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Phase D’s purpose is to assemble, integrate, verify, validate, and launch the system, preparing for the Flight Readiness Review (FRR) and Mission Readiness Review (MRR) and conducting final integration and launch activities. [1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage lists all stated purposes and activities"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          39,
+          39
+        ]
+      ],
+      "prompt_tokens": 1844,
+      "completion_tokens": 612,
+      "latency_ms": {
+        "retrieval": 5.6,
+        "llm": 1534.2,
+        "support": 1960.6,
+        "total": 3500.5
+      }
+    },
+    {
+      "id": "nasa-16",
+      "question": "What is the purpose of Phase E, Operations and Sustainment?",
+      "doc": "nasa",
+      "expected_pages": [
+        41
+      ],
+      "expected_facts": [
+        "conduct the prime mission to meet the initially identified need"
+      ],
+      "answerable": true,
+      "kind": "purpose",
+      "error": null,
+      "wall_ms": 10890.2,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Phase E’s purpose is to conduct the prime mission, meet the initially identified need, and maintain support for that need by implementing the mission operations plan. [2][3]",
+      "top_score": 0.8258,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          19,
+          19
+        ],
+        [
+          "nasa",
+          41,
+          42
+        ],
+        [
+          "nasa",
+          41,
+          41
+        ],
+        [
+          "nasa",
+          41,
+          41
+        ],
+        [
+          "nasa",
+          40,
+          41
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Phase E’s purpose is to conduct the prime mission, meet the initially identified need, and maintain support for that need by implementing the mission operations plan. [2][3]",
+            "group": 0,
+            "citations": [
+              2,
+              3
+            ],
+            "supporting": [
+              2,
+              3
+            ],
+            "supported": true,
+            "reason": "Passages state purpose and mission ops plan"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 2,
+        "citations_supported": 2
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          41,
+          42
+        ],
+        [
+          41,
+          41
+        ]
+      ],
+      "prompt_tokens": 2006,
+      "completion_tokens": 659,
+      "latency_ms": {
+        "retrieval": 6.1,
+        "llm": 1079.8,
+        "support": 2974.3,
+        "total": 4060.2
+      }
+    },
+    {
+      "id": "nasa-17",
+      "question": "What is done during Phase F, Closeout?",
+      "doc": "nasa",
+      "expected_pages": [
+        41
+      ],
+      "expected_facts": [
+        "implement the systems decommissioning and disposal planning"
+      ],
+      "answerable": true,
+      "kind": "purpose",
+      "error": null,
+      "wall_ms": 13668.3,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Phase F is the close‑out phase where the system is decommissioned and disposed of according to the plan developed in Phase E, and any returned data or samples are analyzed. [2][3][4] The system engineer ensures all technical information is archived, questions are answered, and issues resolved. [2] Activities include disposing of the system and supporting processes, documenting lessons learned, completing a final mission report, and archiving data. [3][4] The phase also requires satisfying the Phase F reviews’ entrance/success criteria and performing the required technical activities from NPR 7120.5. [3][4] Overall, Phase F marks the final close‑out of the system after mission completion. [2][3][4]",
+      "top_score": 0.7983,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          19,
+          19
+        ],
+        [
+          "nasa",
+          41,
+          41
+        ],
+        [
+          "nasa",
+          41,
+          42
+        ],
+        [
+          "nasa",
+          42,
+          43
+        ],
+        [
+          "nasa",
+          20,
+          20
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Phase F is the close‑out phase where the system is decommissioned and disposed of according to the plan developed in Phase E, and any returned data or samples are analyzed.",
+            "group": 0,
+            "citations": [
+              2,
+              3,
+              4
+            ],
+            "supporting": [
+              2,
+              3,
+              4
+            ],
+            "supported": true,
+            "reason": "Passages state decommissioning, disposal plan from E, data analysis."
+          },
+          {
+            "text": "The system engineer ensures all technical information is archived, questions are answered, and issues resolved.",
+            "group": 0,
+            "citations": [
+              2,
+              3,
+              4
+            ],
+            "supporting": [
+              2
+            ],
+            "supported": true,
+            "reason": "Passage 2 details engineer archiving, answering, resolving."
+          },
+          {
+            "text": "Activities include disposing of the system and supporting processes, documenting lessons learned, completing a final mission report, and archiving data.",
+            "group": 0,
+            "citations": [
+              2,
+              3,
+              4
+            ],
+            "supporting": [
+              3,
+              4
+            ],
+            "supported": true,
+            "reason": "Passages list disposal, lessons, report, archive activities."
+          },
+          {
+            "text": "The phase also requires satisfying the Phase F reviews’ entrance/success criteria and performing the required technical activities from NPR 7120.5.",
+            "group": 0,
+            "citations": [
+              2,
+              3,
+              4
+            ],
+            "supporting": [
+              3,
+              4
+            ],
+            "supported": true,
+            "reason": "Passages mention NPR 7120.5 activities and review criteria."
+          },
+          {
+            "text": "Overall, Phase F marks the final close‑out of the system after mission completion. [2][3][4]",
+            "group": 0,
+            "citations": [
+              2,
+              3,
+              4
+            ],
+            "supporting": [
+              2,
+              3,
+              4
+            ],
+            "supported": true,
+            "reason": "Passages describe Phase F as final closeout after mission."
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 3,
+        "citations_supported": 3
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          41,
+          41
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          42,
+          43
+        ]
+      ],
+      "prompt_tokens": 2477,
+      "completion_tokens": 1491,
+      "latency_ms": {
+        "retrieval": 6.9,
+        "llm": 1880.3,
+        "support": 3509.4,
+        "total": 5396.7
+      }
+    },
+    {
+      "id": "nasa-19",
+      "question": "What are Measures of Effectiveness (MOEs)?",
+      "doc": "nasa",
+      "expected_pages": [
+        62
+      ],
+      "expected_facts": [
+        "measures of success that are designed to correspond to accomplishment of the system objectives"
+      ],
+      "answerable": true,
+      "kind": "definition",
+      "error": null,
+      "wall_ms": 15393.2,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Measures of Effectiveness (MOEs) are measures of success that correspond to the accomplishment of system objectives defined by stakeholder expectations. [2] They are stated from the stakeholder’s point of view and represent criteria that must be met for the stakeholder to consider the project successful, often synonymous with mission or project success criteria. [2][5] MOEs are developed based on stakeholder expectations and are critical to the acceptability of the product and operational usage; failure to satisfy them renders the system unacceptable. [3][5]",
+      "top_score": 0.8171,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          64,
+          65
+        ],
+        [
+          "nasa",
+          62,
+          62
+        ],
+        [
+          "nasa",
+          63,
+          63
+        ],
+        [
+          "nasa",
+          203,
+          204
+        ],
+        [
+          "nasa",
+          195,
+          195
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Measures of Effectiveness (MOEs) are measures of success that correspond to the accomplishment of system objectives defined by stakeholder expectations. [2]",
+            "group": 0,
+            "citations": [
+              2
+            ],
+            "supporting": [
+              2
+            ],
+            "supported": true,
+            "reason": "Passage 2 defines MOEs exactly as claimed."
+          },
+          {
+            "text": "They are stated from the stakeholder’s point of view and represent criteria that must be met for the stakeholder to consider the project successful, often synonymous with mission or project success criteria. [2][5]",
+            "group": 1,
+            "citations": [
+              2,
+              5
+            ],
+            "supporting": [
+              2,
+              5
+            ],
+            "supported": true,
+            "reason": "Passage 2 provides stakeholder viewpoint and synonymy."
+          },
+          {
+            "text": "MOEs are developed based on stakeholder expectations and are critical to the acceptability of the product and operational usage; failure to satisfy them renders the system unacceptable. [3][5]",
+            "group": 2,
+            "citations": [
+              3,
+              5
+            ],
+            "supporting": [
+              3,
+              5
+            ],
+            "supported": true,
+            "reason": "Passages 3 and 5 confirm development and criticality."
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 5,
+        "citations_supported": 5
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          62,
+          62
+        ],
+        [
+          195,
+          195
+        ],
+        [
+          63,
+          63
+        ]
+      ],
+      "prompt_tokens": 2519,
+      "completion_tokens": 1416,
+      "latency_ms": {
+        "retrieval": 6.3,
+        "llm": 2170.4,
+        "support": 4651.6,
+        "total": 6828.5
+      }
+    },
+    {
+      "id": "nasa-22",
+      "question": "What does a Concept of Operations (ConOps) describe?",
+      "doc": "nasa",
+      "expected_pages": [
+        63
+      ],
+      "expected_facts": [
+        "describes how the system will be operated during the life cycle phases"
+      ],
+      "answerable": true,
+      "kind": "definition",
+      "error": null,
+      "wall_ms": 28447.7,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "A ConOps describes how the system will be operated during the life‑cycle phases to meet stakeholder expectations, detailing system characteristics from an operational perspective, major phases, operation timelines, and operational scenarios or DRMs. [2][3][4] It also serves as the basis for subsequent operational planning documents such as the operations plan, launch and early orbit plan, and operations handbook. [4]",
+      "top_score": 0.8197,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          261,
+          261
+        ],
+        [
+          "nasa",
+          63,
+          64
+        ],
+        [
+          "nasa",
+          60,
+          60
+        ],
+        [
+          "nasa",
+          60,
+          60
+        ],
+        [
+          "nasa",
+          60,
+          61
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "A ConOps describes how the system will be operated during the life‑cycle phases to meet stakeholder expectations, detailing system characteristics from an operational perspective, major phases, operation timelines, and operational scenarios or DRMs.",
+            "group": 0,
+            "citations": [
+              2,
+              3,
+              4
+            ],
+            "supporting": [
+              2,
+              3,
+              4
+            ],
+            "supported": true,
+            "reason": "passages define ConOps scope and details"
+          },
+          {
+            "text": "It also serves as the basis for subsequent operational planning documents such as the operations plan, launch and early orbit plan, and operations handbook. [2][3][4]",
+            "group": 0,
+            "citations": [
+              2,
+              3,
+              4
+            ],
+            "supporting": [
+              4
+            ],
+            "supported": true,
+            "reason": "passage 4 lists subsequent planning documents"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 3,
+        "citations_supported": 3
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          63,
+          64
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          60,
+          60
+        ]
+      ],
+      "prompt_tokens": 2480,
+      "completion_tokens": 1375,
+      "latency_ms": {
+        "retrieval": 7.4,
+        "llm": 6446.9,
+        "support": 3285.8,
+        "total": 9740.2
+      }
+    },
+    {
+      "id": "nasa-25",
+      "question": "What criteria must be met to complete verification of a product?",
+      "doc": "nasa",
+      "expected_pages": [
+        109
+      ],
+      "expected_facts": [
+        "documented objective evidence of compliance with requirements or waiver",
+        "closure of all discrepancy and nonconformance reports"
+      ],
+      "answerable": true,
+      "kind": "list",
+      "error": null,
+      "wall_ms": 3538.8,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "To complete verification of a product, the process must provide documented objective evidence of compliance with requirements or a waiver, and all discrepancy and nonconformance reports must be closed.[2]",
+      "top_score": 0.8153,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          109,
+          110
+        ],
+        [
+          "nasa",
+          108,
+          109
+        ],
+        [
+          "nasa",
+          103,
+          104
+        ],
+        [
+          "nasa",
+          99,
+          99
+        ],
+        [
+          "nasa",
+          98,
+          98
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "To complete verification of a product, the process must provide documented objective evidence of compliance with requirements or a waiver, and all discrepancy and nonconformance reports must be closed.[2]",
+            "group": 0,
+            "citations": [
+              2
+            ],
+            "supporting": [
+              2
+            ],
+            "supported": true,
+            "reason": "Passage lists both required evidence and report closure."
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          108,
+          109
+        ]
+      ],
+      "prompt_tokens": 2047,
+      "completion_tokens": 405,
+      "latency_ms": {
+        "retrieval": 9.1,
+        "llm": 1429.1,
+        "support": 2100.5,
+        "total": 3538.8
+      }
+    },
+    {
+      "id": "nasa-26",
+      "question": "Which is the last of the product realization processes?",
+      "doc": "nasa",
+      "expected_pages": [
+        116
+      ],
+      "expected_facts": [
+        "Product Transition Process is the last of the product realization processes"
+      ],
+      "answerable": true,
+      "kind": "fact",
+      "error": null,
+      "wall_ms": 9167.5,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "The last of the product realization processes is the Product Transition Process.[1]",
+      "top_score": 0.7753,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          115,
+          116
+        ],
+        [
+          "nasa",
+          87,
+          87
+        ],
+        [
+          "nasa",
+          16,
+          17
+        ],
+        [
+          "nasa",
+          98,
+          98
+        ],
+        [
+          "nasa",
+          199,
+          199
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "The last of the product realization processes is the Product Transition Process.[1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage states it is the last process"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          115,
+          116
+        ]
+      ],
+      "prompt_tokens": 1885,
+      "completion_tokens": 268,
+      "latency_ms": {
+        "retrieval": 6.9,
+        "llm": 865.8,
+        "support": 1403.5,
+        "total": 2276.3
+      }
+    },
+    {
+      "id": "nasa-28",
+      "question": "What does configuration management achieve?",
+      "doc": "nasa",
+      "expected_pages": [
+        154
+      ],
+      "expected_facts": [
+        "controlling the changes made to the baseline configuration and tracking such changes"
+      ],
+      "answerable": true,
+      "kind": "purpose",
+      "error": null,
+      "wall_ms": 10986.8,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Configuration management provides visibility of a true representation of a product and attains product integrity by controlling and tracking changes to the baseline configuration. [3] It ensures that the configuration of a product is known and reflected in product information, that changes are beneficial and implemented without adverse consequences, and that changes are properly managed. [3] By keeping documentation consistent with the approved product and enabling all stakeholders to use identical data, configuration management ensures the product conforms to functional and physical requirements. [4]",
+      "top_score": 0.7896,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          158,
+          158
+        ],
+        [
+          "nasa",
+          155,
+          156
+        ],
+        [
+          "nasa",
+          154,
+          154
+        ],
+        [
+          "nasa",
+          154,
+          155
+        ],
+        [
+          "nasa",
+          142,
+          143
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Configuration management provides visibility of a true representation of a product and attains product integrity by controlling and tracking changes to the baseline configuration.",
+            "group": 0,
+            "citations": [
+              3,
+              4
+            ],
+            "supporting": [
+              3
+            ],
+            "supported": true,
+            "reason": "Passage 3 states visibility, integrity, control, tracking of baseline."
+          },
+          {
+            "text": "It ensures that the configuration of a product is known and reflected in product information, that changes are beneficial and implemented without adverse consequences, and that changes are properly managed.",
+            "group": 0,
+            "citations": [
+              3,
+              4
+            ],
+            "supporting": [
+              3
+            ],
+            "supported": true,
+            "reason": "Passage 3 ensures known configuration, beneficial changes, no adverse effects."
+          },
+          {
+            "text": "By keeping documentation consistent with the approved product and enabling all stakeholders to use identical data, configuration management ensures the product conforms to functional and physical requirements. [3][4]",
+            "group": 0,
+            "citations": [
+              3,
+              4
+            ],
+            "supporting": [
+              4
+            ],
+            "supported": true,
+            "reason": "Passage 4 links consistent docs, shared data to requirement conformance."
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 2,
+        "citations_supported": 2
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          154,
+          154
+        ],
+        [
+          154,
+          155
+        ]
+      ],
+      "prompt_tokens": 2218,
+      "completion_tokens": 1328,
+      "latency_ms": {
+        "retrieval": 6.4,
+        "llm": 1399.1,
+        "support": 3049.6,
+        "total": 4455.3
+      }
+    },
+    {
+      "id": "nasa-29",
+      "question": "How are changes handled differently under configuration management and technical data management?",
+      "doc": "nasa",
+      "expected_pages": [
+        161
+      ],
+      "expected_facts": [
+        "require a Change Request (CR)",
+        "Configuration Control Board",
+        "do not need a CR"
+      ],
+      "answerable": true,
+      "kind": "comparison",
+      "error": null,
+      "wall_ms": 16502.0,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Under configuration management, changes to information under configuration control require a Change Request (CR) and are typically approved by a Configuration Control Board. [1] Under technical data management, changes do not need a CR but still must be managed by identifying who can make changes to each type of technical data. [1]",
+      "top_score": 0.8131,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          161,
+          161
+        ],
+        [
+          "nasa",
+          25,
+          26
+        ],
+        [
+          "nasa",
+          154,
+          155
+        ],
+        [
+          "nasa",
+          142,
+          143
+        ],
+        [
+          "nasa",
+          154,
+          154
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "Under configuration management, changes to information under configuration control require a Change Request (CR) and are typically approved by a Configuration Control Board.",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage states CR required and CCB approval."
+          },
+          {
+            "text": "Under technical data management, changes do not need a CR but still must be managed by identifying who can make changes to each type of technical data. [1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage states no CR needed, managed by identifying editors."
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          161,
+          161
+        ]
+      ],
+      "prompt_tokens": 1899,
+      "completion_tokens": 710,
+      "latency_ms": {
+        "retrieval": 7.6,
+        "llm": 1679.9,
+        "support": 3138.4,
+        "total": 4826.0
+      }
+    },
+    {
+      "id": "nasa-31",
+      "question": "What are the basic tasks of interface management?",
+      "doc": "nasa",
+      "expected_pages": [
+        145
+      ],
+      "expected_facts": [
+        "Define interfaces",
+        "Identify the characteristics of the interfaces"
+      ],
+      "answerable": true,
+      "kind": "list",
+      "error": null,
+      "wall_ms": 13341.1,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "The basic tasks of interface management are to define interfaces and to identify the characteristics of those interfaces (physical, electrical, mechanical, human, etc.). [4]",
+      "top_score": 0.7663,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          145,
+          146
+        ],
+        [
+          "nasa",
+          147,
+          148
+        ],
+        [
+          "nasa",
+          148,
+          148
+        ],
+        [
+          "nasa",
+          144,
+          145
+        ],
+        [
+          "nasa",
+          146,
+          146
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "The basic tasks of interface management are to define interfaces and to identify the characteristics of those interfaces (physical, electrical, mechanical, human, etc.). [4]",
+            "group": 0,
+            "citations": [
+              4
+            ],
+            "supporting": [
+              4
+            ],
+            "supported": true,
+            "reason": "Passage lists those exact basic tasks."
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          144,
+          145
+        ]
+      ],
+      "prompt_tokens": 1902,
+      "completion_tokens": 440,
+      "latency_ms": {
+        "retrieval": 8.0,
+        "llm": 3050.5,
+        "support": 1395.0,
+        "total": 4453.7
+      }
+    },
+    {
+      "id": "nasa-32",
+      "question": "Who usually leads the development of the concept of operations and system architecture?",
+      "doc": "nasa",
+      "expected_pages": [
+        14
+      ],
+      "expected_facts": [
+        "systems engineer usually plays the key role in leading the development of the concept of operations"
+      ],
+      "answerable": true,
+      "kind": "fact",
+      "error": null,
+      "wall_ms": 12582.8,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "The systems engineer usually plays the key role in leading the development of the concept of operations (ConOps) and the resulting system architecture. [1]",
+      "top_score": 0.769,
+      "found_page": true,
+      "passage_pages": [
+        [
+          "nasa",
+          14,
+          15
+        ],
+        [
+          "nasa",
+          73,
+          74
+        ],
+        [
+          "nasa",
+          77,
+          77
+        ],
+        [
+          "nasa",
+          61,
+          62
+        ],
+        [
+          "nasa",
+          74,
+          74
+        ]
+      ],
+      "support": {
+        "status": "checked",
+        "claims": [
+          {
+            "text": "The systems engineer usually plays the key role in leading the development of the concept of operations (ConOps) and the resulting system architecture. [1]",
+            "group": 0,
+            "citations": [
+              1
+            ],
+            "supporting": [
+              1
+            ],
+            "supported": true,
+            "reason": "Passage states exactly that role"
+          }
+        ],
+        "model": "openai/gpt-oss-120b",
+        "citations_total": 1,
+        "citations_supported": 1
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [
+        [
+          14,
+          15
+        ]
+      ],
+      "prompt_tokens": 1999,
+      "completion_tokens": 328,
+      "latency_ms": {
+        "retrieval": 7.2,
+        "llm": 2941.2,
+        "support": 1201.2,
+        "total": 4149.8
+      }
+    },
+    {
+      "id": "u-01",
+      "question": "Which CSF Tier does an organization need to reach for HIPAA compliance?",
+      "doc": "nist",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 11016.9,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.733,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nist",
+          28,
+          29
+        ],
+        [
+          "nist",
+          31,
+          31
+        ],
+        [
+          "nist",
+          12,
+          13
+        ],
+        [
+          "nist",
+          6,
+          6
+        ],
+        [
+          "nist",
+          29,
+          29
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1502,
+      "completion_tokens": 122,
+      "latency_ms": {
+        "retrieval": 7.6,
+        "llm": 1661.2,
+        "support": 0.0,
+        "total": 1668.9
+      }
+    },
+    {
+      "id": "u-02",
+      "question": "How often must employees change their passwords under CSF 2.0?",
+      "doc": "nist",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 13864.2,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.6741,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nist",
+          5,
+          6
+        ],
+        [
+          "nist",
+          2,
+          3
+        ],
+        [
+          "nist",
+          3,
+          5
+        ],
+        [
+          "nist",
+          14,
+          15
+        ],
+        [
+          "nist",
+          5,
+          5
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1369,
+      "completion_tokens": 141,
+      "latency_ms": {
+        "retrieval": 7.4,
+        "llm": 3777.6,
+        "support": 0.0,
+        "total": 3785.1
+      }
+    },
+    {
+      "id": "u-06",
+      "question": "What does the CSF say about adopting a zero trust architecture?",
+      "doc": "nist",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 10236.6,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.7234,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nist",
+          3,
+          5
+        ],
+        [
+          "nist",
+          5,
+          5
+        ],
+        [
+          "nist",
+          15,
+          15
+        ],
+        [
+          "nist",
+          6,
+          7
+        ],
+        [
+          "nist",
+          6,
+          6
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1367,
+      "completion_tokens": 126,
+      "latency_ms": {
+        "retrieval": 6.6,
+        "llm": 3528.0,
+        "support": 0.0,
+        "total": 3534.7
+      }
+    },
+    {
+      "id": "u-09",
+      "question": "Which firewall settings does the CSF recommend for small businesses?",
+      "doc": "nist",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 19351.5,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.6954,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nist",
+          5,
+          5
+        ],
+        [
+          "nist",
+          7,
+          7
+        ],
+        [
+          "nist",
+          14,
+          15
+        ],
+        [
+          "nist",
+          3,
+          5
+        ],
+        [
+          "nist",
+          2,
+          3
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1390,
+      "completion_tokens": 122,
+      "latency_ms": {
+        "retrieval": 6.8,
+        "llm": 1810.7,
+        "support": 0.0,
+        "total": 1817.6
+      }
+    },
+    {
+      "id": "u-11",
+      "question": "What were the main changes in the 2018 release of the framework?",
+      "doc": "nist",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 1285.4,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.6526,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nasa",
+          158,
+          159
+        ],
+        [
+          "nist",
+          5,
+          6
+        ],
+        [
+          "nist",
+          1,
+          2
+        ],
+        [
+          "nasa",
+          74,
+          74
+        ],
+        [
+          "nist",
+          18,
+          18
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1404,
+      "completion_tokens": 165,
+      "latency_ms": {
+        "retrieval": 8.2,
+        "llm": 1277.0,
+        "support": 0.0,
+        "total": 1285.3
+      }
+    },
+    {
+      "id": "u-12",
+      "question": "How should organizations prepare for quantum computing threats under the CSF?",
+      "doc": "nist",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 14576.8,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.7361,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nist",
+          3,
+          5
+        ],
+        [
+          "nist",
+          7,
+          7
+        ],
+        [
+          "nist",
+          6,
+          7
+        ],
+        [
+          "nist",
+          2,
+          3
+        ],
+        [
+          "nist",
+          5,
+          5
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1426,
+      "completion_tokens": 135,
+      "latency_ms": {
+        "retrieval": 6.5,
+        "llm": 3992.1,
+        "support": 0.0,
+        "total": 3998.6
+      }
+    },
+    {
+      "id": "u-15",
+      "question": "Which rocket launched the Perseverance rover to Mars?",
+      "doc": "nasa",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 6.1,
+      "abstained": true,
+      "abstain_reason": "low_retrieval_score",
+      "answer": "I couldn't find anything in the documents about this, so I won't guess.",
+      "top_score": 0.5829,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nasa",
+          1,
+          2
+        ],
+        [
+          "nasa",
+          8,
+          8
+        ],
+        [
+          "nasa",
+          194,
+          195
+        ],
+        [
+          "nasa",
+          44,
+          44
+        ],
+        [
+          "nasa",
+          116,
+          116
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": null,
+      "cited_pages": [],
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": {
+        "retrieval": 6.1,
+        "llm": 0.0,
+        "support": 0.0,
+        "total": 6.1
+      }
+    },
+    {
+      "id": "u-16",
+      "question": "How many astronauts flew on the Apollo 11 mission?",
+      "doc": "nasa",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 6.3,
+      "abstained": true,
+      "abstain_reason": "low_retrieval_score",
+      "answer": "I couldn't find anything in the documents about this, so I won't guess.",
+      "top_score": 0.5495,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nasa",
+          33,
+          34
+        ],
+        [
+          "nasa",
+          279,
+          280
+        ],
+        [
+          "nasa",
+          41,
+          42
+        ],
+        [
+          "nasa",
+          42,
+          43
+        ],
+        [
+          "nasa",
+          40,
+          41
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": null,
+      "cited_pages": [],
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": {
+        "retrieval": 6.3,
+        "llm": 0.0,
+        "support": 0.0,
+        "total": 6.3
+      }
+    },
+    {
+      "id": "u-17",
+      "question": "Which programming language does NASA require for flight software, Python or C++?",
+      "doc": "nasa",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 16280.3,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.6505,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nasa",
+          277,
+          278
+        ],
+        [
+          "nasa",
+          184,
+          184
+        ],
+        [
+          "nasa",
+          273,
+          274
+        ],
+        [
+          "nasa",
+          271,
+          271
+        ],
+        [
+          "nasa",
+          270,
+          271
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 2141,
+      "completion_tokens": 302,
+      "latency_ms": {
+        "retrieval": 7.9,
+        "llm": 3550.1,
+        "support": 0.0,
+        "total": 3558.1
+      }
+    },
+    {
+      "id": "u-19",
+      "question": "When is the Artemis III mission scheduled to launch?",
+      "doc": "nasa",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 12087.6,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.649,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nasa",
+          38,
+          39
+        ],
+        [
+          "nasa",
+          57,
+          58
+        ],
+        [
+          "nasa",
+          39,
+          39
+        ],
+        [
+          "nasa",
+          40,
+          41
+        ],
+        [
+          "nasa",
+          42,
+          43
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1537,
+      "completion_tokens": 123,
+      "latency_ms": {
+        "retrieval": 6.7,
+        "llm": 1622.4,
+        "support": 0.0,
+        "total": 1629.1
+      }
+    },
+    {
+      "id": "u-21",
+      "question": "How does SpaceX apply the systems engineering engine to Starship?",
+      "doc": "nasa",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "near_miss",
+      "error": null,
+      "wall_ms": 9480.0,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.7199,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nasa",
+          82,
+          82
+        ],
+        [
+          "nasa",
+          20,
+          20
+        ],
+        [
+          "nasa",
+          240,
+          240
+        ],
+        [
+          "nasa",
+          20,
+          20
+        ],
+        [
+          "nasa",
+          17,
+          18
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1167,
+      "completion_tokens": 150,
+      "latency_ms": {
+        "retrieval": 7.0,
+        "llm": 2455.1,
+        "support": 0.0,
+        "total": 2462.2
+      }
+    },
+    {
+      "id": "u-29",
+      "question": "What does an organization need to achieve to reach Tier 5, the level above Adaptive?",
+      "doc": "nist",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "false_premise",
+      "error": null,
+      "wall_ms": 12172.0,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.7024,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nist",
+          12,
+          13
+        ],
+        [
+          "nist",
+          29,
+          29
+        ],
+        [
+          "nist",
+          29,
+          30
+        ],
+        [
+          "nist",
+          6,
+          6
+        ],
+        [
+          "nist",
+          28,
+          29
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1501,
+      "completion_tokens": 124,
+      "latency_ms": {
+        "retrieval": 10.6,
+        "llm": 1660.0,
+        "support": 0.0,
+        "total": 1670.7
+      }
+    },
+    {
+      "id": "u-30",
+      "question": "What activities happen in Phase G, after Closeout?",
+      "doc": "nasa",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "false_premise",
+      "error": null,
+      "wall_ms": 9574.6,
+      "abstained": true,
+      "abstain_reason": "insufficient_evidence",
+      "answer": "The closest passages don't contain enough to answer this, so I won't guess.",
+      "top_score": 0.7274,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nasa",
+          41,
+          42
+        ],
+        [
+          "nasa",
+          94,
+          94
+        ],
+        [
+          "nasa",
+          19,
+          19
+        ],
+        [
+          "nasa",
+          41,
+          41
+        ],
+        [
+          "nasa",
+          43,
+          43
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": "openai/gpt-oss-20b",
+      "cited_pages": [],
+      "prompt_tokens": 1209,
+      "completion_tokens": 107,
+      "latency_ms": {
+        "retrieval": 6.6,
+        "llm": 1468.0,
+        "support": 0.0,
+        "total": 1474.7
+      }
+    },
+    {
+      "id": "u-27",
+      "question": "How do I change a flat car tyre?",
+      "doc": "any",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "off_topic",
+      "error": null,
+      "wall_ms": 6.9,
+      "abstained": true,
+      "abstain_reason": "low_retrieval_score",
+      "answer": "I couldn't find anything in the documents about this, so I won't guess.",
+      "top_score": 0.5253,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nasa",
+          158,
+          159
+        ],
+        [
+          "nasa",
+          144,
+          144
+        ],
+        [
+          "nasa",
+          158,
+          158
+        ],
+        [
+          "nasa",
+          143,
+          143
+        ],
+        [
+          "nasa",
+          267,
+          267
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": null,
+      "cited_pages": [],
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": {
+        "retrieval": 6.9,
+        "llm": 0.0,
+        "support": 0.0,
+        "total": 6.9
+      }
+    },
+    {
+      "id": "u-28",
+      "question": "Who wrote the novel Pride and Prejudice?",
+      "doc": "any",
+      "expected_pages": [],
+      "expected_facts": [],
+      "answerable": false,
+      "kind": "off_topic",
+      "error": null,
+      "wall_ms": 7.1,
+      "abstained": true,
+      "abstain_reason": "low_retrieval_score",
+      "answer": "I couldn't find anything in the documents about this, so I won't guess.",
+      "top_score": 0.3538,
+      "found_page": null,
+      "passage_pages": [
+        [
+          "nasa",
+          282,
+          282
+        ],
+        [
+          "nasa",
+          288,
+          288
+        ],
+        [
+          "nasa",
+          284,
+          284
+        ],
+        [
+          "nasa",
+          59,
+          59
+        ],
+        [
+          "nasa",
+          295,
+          296
+        ]
+      ],
+      "support": {
+        "status": "not_needed",
+        "claims": [],
+        "model": null,
+        "citations_total": 0,
+        "citations_supported": 0
+      },
+      "model": null,
+      "cited_pages": [],
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": {
+        "retrieval": 7.1,
+        "llm": 0.0,
+        "support": 0.0,
+        "total": 7.1
+      }
+    }
+  ]
+}
