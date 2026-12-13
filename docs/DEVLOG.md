@@ -582,3 +582,20 @@ The report is in `retrieval/eval/runs/` (the only one committed) and in the Eval
 **Two problems found while recording**
 - If the database was unreachable when the page opened, the page kept saying so even after the server had reconnected. It now keeps checking.
 - `npm run dev` sometimes restarted the server in the middle of a question, because Windows reported changes inside `node_modules`. It now watches only `src`.
+
+## Day 27: rehearsal for going live (2026-12-13)
+
+The app isn't online yet, so the live check was rehearsed on this PC: a clean copy from Git, installed from scratch and run with the production settings, with the website on a separate address from the API.
+
+| Check | Result |
+| --- | --- |
+| Clean install, tests and website build | Pass |
+| Time until "Ready" | 5 s (Atlas has been much slower on other days, so measure it again online) |
+| Python service, or saving a run, without the shared key | Refused (401) |
+| API calls from another website's address | Not allowed by the browser rules (CORS) |
+| Question 21 from one visitor within 10 minutes | Refused (429), while a second visitor still gets through |
+| A question with an answer, and one without | Cited answer in 2.6 s; refusal in 1.4 s |
+
+**Found and fixed:** `npm audit` reported a critical security problem in the MongoDB driver. Mongoose is now 9.13.4, which brings the fixed driver, and all server tests still pass.
+
+**Not covered:** the Docker build for Hugging Face, and how Render passes on a visitor's address (the limits depend on it). Check both on the live site.
