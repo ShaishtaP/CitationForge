@@ -34,6 +34,7 @@ Do the steps in order: the database first, then the API, then the website, then 
 4. **Environment variables**:
    - `MONGODB_URI` = your Atlas connection string
    - `CLIENT_ORIGIN` = `http://localhost:5173` for now (we change it in step 4)
+   - `NODE_ENV` = `production`. Without it, the server can't tell visitors apart (they would all share one question limit), and anyone could save evaluation runs.
 5. Under **Advanced**, set **Health Check Path** to `/api/health`.
 6. Click **Create Web Service** and wait until it says **Live**.
 7. Open `https://<your-service>.onrender.com/api/health`. You should see `"status":"ok"`.
@@ -109,5 +110,14 @@ Keep the printed value handy for steps b and d. It's a password: don't commit it
 - `RETRIEVAL_API_KEY` = the value from step a
 
 Render redeploys. Now the live site can answer questions, and its status line should say **Ready**. The two manuals are already in your Atlas database, so there is nothing to upload.
+
+## 6. Check the live site
+
+Open your Vercel URL and check:
+
+1. The status line reaches **Ready**. Note how long it takes: the first visit wakes Render and the Space, so a minute or two is normal.
+2. Click the example question about verification and validation. You should get an answer with page citations.
+3. Click the cyber insurance example. It should say **Not answered**.
+4. Open the **Evaluation** tab. The test results should be there.
 
 **Updating the Space later:** after committing changes in `retrieval/`, run the `git subtree push` command from step c again.
