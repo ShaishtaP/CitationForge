@@ -31,7 +31,7 @@ flowchart LR
     U([Visitor]) --> C["React client<br/>Vercel"]
     C -->|"/api"| E["Express API<br/>Render"]
     E -->|"documents, chats,<br/>evaluation runs"| M[("MongoDB Atlas")]
-    E -->|"X-API-Key"| P["Python service (FastAPI)<br/>Hugging Face Spaces"]
+    E -->|"X-API-Key"| P["Python service (FastAPI)<br/>Render"]
     P -->|"chunks + vectors"| M
     P -->|"write the answer"| G1["Groq<br/>gpt-oss-20b"]
     P -->|"check the citations"| G2["Groq<br/>gpt-oss-120b"]
@@ -230,7 +230,7 @@ CitationForge/
 │   ├── app/questions.py  Loads and checks the evaluation question set
 │   ├── app/evaluation.py Runs the questions and scores them (cli_eval.py starts it)
 │   ├── eval/             Evaluation questions with their answer pages (the answer key)
-│   ├── Dockerfile        Container for Hugging Face Spaces
+│   ├── Dockerfile        Container for the Python service on Render
 │   ├── cli.py            Try chunking a PDF from the terminal
 │   └── tests/            pytest tests
 └── docs/                 Deployment guide, build log, roadmap
@@ -244,7 +244,7 @@ Everything runs on free tiers, with no credit card and no paid APIs. See [docs/D
 | --------------- | --------------------------- |
 | React frontend  | Vercel                      |
 | Express API     | Render                      |
-| Python service  | Hugging Face Spaces         |
+| Python service  | Render (Docker)             |
 | Database        | MongoDB Atlas (M0)          |
 | LLM             | Groq / Gemini free tier     |
 

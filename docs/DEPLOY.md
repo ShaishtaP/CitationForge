@@ -55,58 +55,50 @@ Do the steps in order: the database first, then the API, then the website, then 
 
 ## Good to know
 
-- **Auto-deploy**: every `git push` to `main` redeploys both Render and Vercel.
+- **Auto-deploy**: every `git push` to `main` redeploys the Render services and Vercel.
 - **Sleeping server**: Render's free tier sleeps after about 15 minutes without visitors. The first visit afterwards takes up to a minute, and the page shows "Waking up the free server…".
 - **`VITE_` variables are baked in at build time.** If you change `VITE_API_URL` in Vercel, redeploy the site.
-- **Python service**: it lives on Hugging Face Spaces (step 5). A free Space sleeps after 48 hours without visitors; the first question afterwards can take a minute or two while it wakes.
+- **Python service**: it is the second Render service (step 5) and sleeps the same way. The first question after a quiet spell wakes both services, so it can take a minute or two.
+- **Free hours**: Render gives 750 free hours a month, shared by all your free services. Sleeping services don't use them, so a demo stays well under.
 
-## 5. Hugging Face Spaces (Python retrieval service)
+## 5. Render again (Python retrieval service)
 
-The Python service (search, embeddings, answers) runs in a free **Docker Space**: 2 CPUs and 16 GB of memory, no card. The recipe is [`retrieval/Dockerfile`](../retrieval/Dockerfile).
+The Python service (search, embeddings, answers) runs as a **second free Render web service**, built from [`retrieval/Dockerfile`](../retrieval/Dockerfile). (Hugging Face Spaces was the first plan, but in December 2026 its Docker Spaces needed a paid plan.)
 
-**a. Make a shared password.** The Space is public, so Python only answers requests that carry a secret key (otherwise anyone could use up your Groq quota). In a terminal, run:
+Will it fit? A free Render service has 512 MB of memory. Measured on the laptop on 16 Dec, the service used about 290 MB with the model and both manuals loaded.
+
+**a. Make a shared password.** Anyone on the internet can reach the Python service's address, so it only answers requests that carry a secret key (otherwise anyone could use up your Groq quota). In a terminal, run:
 
 ```powershell
 py -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Keep the printed value handy for steps b and d. It's a password: don't commit it or paste it into chat.
+Keep the printed value handy for steps b and c. It's a password: don't commit it or paste it into chat.
 
-**b. Create the Space.**
-1. Sign up at https://huggingface.co (free).
-2. Click your avatar, then **New Space**. Name: `citationforge-retrieval`. SDK: **Docker**, template **Blank**. Hardware: **CPU basic (free)**. Visibility: **Public**.
-3. In the Space, open **Settings → Variables and secrets** and add these as **secrets**:
-   - `MONGODB_URI`: the same Atlas string as in your `.env` files
-   - `GROQ_API_KEY`: your Groq key
-   - `RETRIEVAL_API_KEY`: the value from step a
+**b. Create the service.** In Render: **New → Web Service**, pick the same `CitationForge` repository, and fill in:
 
-**c. Send the code to the Space.** A Space is its own git repository. Only the `retrieval/` folder goes there.
-1. Create a token: avatar → **Settings → Access Tokens → Create new token**, type **Write**.
-2. From the project folder, run these once (use your Hugging Face username):
+| Setting           | Value              |
+| ----------------- | ------------------ |
+| Name              | `citationforge-retrieval` |
+| Branch            | `main`             |
+| Region            | the same as the first service (e.g. Singapore) |
+| Root Directory    | `retrieval`        |
+| Language          | **Docker**         |
+| Instance Type     | **Free**           |
 
-   ```powershell
-   git remote add space https://huggingface.co/spaces/<username>/citationforge-retrieval
-   ```
+Dockerfile path and build context can stay as Render fills them in (`./Dockerfile` and `.` inside `retrieval`).
 
-   ```powershell
-   git subtree push --prefix retrieval space main
-   ```
+**Environment variables** (type them in, don't use "Add from .env"):
+- `MONGODB_URI` = the same Atlas string as the first service
+- `GROQ_API_KEY` = your Groq key
+- `RETRIEVAL_API_KEY` = the value from step a
 
-   When git asks, the username is your Hugging Face username and the password is the token from step 1.
-   If the push is refused ("rejected", because the new Space already has its own starter files), replace them with these two commands instead. They only overwrite the Space, never GitHub:
+Under **Advanced**, set **Health Check Path** to `/health`. Click **Create Web Service**. The first build downloads packages and the model (about 5 to 10 minutes), then it says **Live**.
 
-   ```powershell
-   $sha = git subtree split --prefix retrieval main
-   ```
+Open `https://citationforge-retrieval.onrender.com/health` (Render shows the exact address at the top of the service). You should see `"database":"connected"`, `"embedder":"bge-small-en-v1.5"` and `"search":"ready"`.
 
-   ```powershell
-   git push space "${sha}:main" --force
-   ```
-3. The Space shows **Building** (the first build downloads packages and the model: about 5 minutes), then **Running**.
-4. Open `https://<username>-citationforge-retrieval.hf.space/health`. You should see `"database":"connected"`, `"embedder":"bge-small-en-v1.5"` and `"llm":"groq (openai/gpt-oss-20b)"`.
-
-**d. Point Render at it.** In Render → your service → **Environment**, add:
-- `RETRIEVAL_URL` = `https://<username>-citationforge-retrieval.hf.space`
+**c. Point the first service at it.** In Render, open the **Express** service → **Environment**, and add:
+- `RETRIEVAL_URL` = the Python service's address from step b (no `/` at the end)
 - `RETRIEVAL_API_KEY` = the value from step a
 
 Render redeploys. Now the live site can answer questions, and its status line should say **Ready**. The two manuals are already in your Atlas database, so there is nothing to upload.
@@ -115,9 +107,8 @@ Render redeploys. Now the live site can answer questions, and its status line sh
 
 Open your Vercel URL and check:
 
-1. The status line reaches **Ready**. Note how long it takes: the first visit wakes Render and the Space, so a minute or two is normal.
+1. The status line reaches **Ready**. Note how long it takes: the first visit wakes both Render services, so a minute or two is normal.
 2. Click the example question about verification and validation. You should get an answer with page citations.
 3. Click the cyber insurance example. It should say **Not answered**.
 4. Open the **Evaluation** tab. The test results should be there.
 
-**Updating the Space later:** after committing changes in `retrieval/`, run the `git subtree push` command from step c again.

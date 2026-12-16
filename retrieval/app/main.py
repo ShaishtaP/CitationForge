@@ -43,7 +43,7 @@ app = FastAPI(title="CitationForge retrieval service", lifespan=lifespan)
 
 
 def require_api_key(x_api_key: str | None = Header(None)):
-    """When RETRIEVAL_API_KEY is set (on the public Hugging Face Space), only callers that send it in
+    """When RETRIEVAL_API_KEY is set (on the deployed service), only callers that send it in
     the X-API-Key header (our Express server) may use the service. Otherwise strangers could spend
     the free Groq quota or fill the database. Locally it's usually unset, so nothing is checked."""
     expected = os.getenv("RETRIEVAL_API_KEY")
