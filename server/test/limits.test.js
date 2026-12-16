@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { createApp } from "../src/app.js";
-import { rateLimit } from "../src/middleware/rateLimit.js";
+import { rateLimit, visitorId } from "../src/middleware/rateLimit.js";
 import { createAskRouter } from "../src/routes/ask.js";
 
 // Calls the middleware directly, as Express would, and reports what it did.
@@ -37,6 +37,12 @@ test("a visitor is stopped at the limit, others aren't, and it resets later", ()
 
   time = 600_000;
   assert.ok(call(limit, "a").passed);
+});
+
+test("behind Cloudflare, the visitor is the address in CF-Connecting-IP", () => {
+  // Render's proxy address changes per request; the header stays the same for one visitor.
+  assert.equal(visitorId({ ip: "10.0.0.7", headers: { "cf-connecting-ip": "1.2.3.4" } }), "1.2.3.4");
+  assert.equal(visitorId({ ip: "10.0.0.7", headers: {} }), "10.0.0.7");
 });
 
 test("asking is limited, reading a chat isn't", async () => {
