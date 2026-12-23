@@ -599,3 +599,31 @@ The app isn't online yet, so the live check was rehearsed on this PC: a clean co
 **Found and fixed:** `npm audit` reported a critical security problem in the MongoDB driver. Mongoose is now 9.13.4, which brings the fixed driver, and all server tests still pass.
 
 **Not covered:** the Docker build for Hugging Face, and how Render passes on a visitor's address (the limits depend on it). Check both on the live site.
+
+## Day 29: online (2026-12-16 and 17)
+
+The app is live at **https://citation-forge.vercel.app**. The user created the accounts and entered every key; the steps are in [DEPLOY.md](DEPLOY.md).
+
+| Part | Host |
+| --- | --- |
+| Website | Vercel |
+| Express API | Render (free) |
+| Python service | A second free Render service, built from `retrieval/Dockerfile` |
+
+**Two changes on the way**
+- **Counting visitors behind Cloudflare.** On Render, the 21st question in 10 minutes still went through: requests pass through Cloudflare, so the address Express saw changed on every request. The limit now counts the `CF-Connecting-IP` header, which Cloudflare fills with the visitor's real address and won't let a visitor fake (a fake one gets 403 from Cloudflare). After the fix, question 21 got 429.
+- **Hugging Face became paid.** Its Docker Spaces now need a PRO plan, so the Python service moved to a second free Render service. Measured on the laptop, it uses about 290 MB with the model and both manuals loaded, under Render's 512 MB. The Dockerfile now starts on Render's `PORT`.
+
+**Checked on the live site (17 Dec)**
+
+| Check | Result |
+| --- | --- |
+| Status line | Ready |
+| "What are the four CSF Tiers?" (clicked on the website) | Answer citing NIST pp. 31 and 12–13, "Citations checked by a second model" |
+| Product verification vs. validation | Cited answer from the NASA handbook |
+| Cyber insurance (no answer in the manuals) | Refused |
+| Evaluation tab | Shows the 12 Dec test results |
+| Python service or saving a run without the key | Refused (401) |
+| A sleeping Python service | About 30 s to answer `/health`, then about 50 s more until search is ready |
+
+**Not checked:** two visitors on different networks (needs a second network), and an upload from the user's browser.

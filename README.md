@@ -2,6 +2,8 @@
 
 **Ask questions about PDFs. Every answer cites its pages, and the assistant refuses when the documents don't support one.**
 
+**Try it:** https://citation-forge.vercel.app (free hosting: the first visit after a quiet spell takes a minute or two to wake up)
+
 Many "chat with your PDF" demos answer everything, including things the PDF never says. CitationForge checks itself three times before answering, shows its evidence, and comes with an evaluation that measures how well that works.
 
 ![Demo: a cited answer, a refused question, and the evaluation screen](docs/demo.gif)
